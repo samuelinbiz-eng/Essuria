@@ -31,6 +31,8 @@ const selectedModelLogo = document.querySelector('#selectedModelLogo');
 const modelOptions = document.querySelectorAll('.model-option');
 const windowCredits = document.querySelector('#windowCredits');
 const weekCredits = document.querySelector('#weekCredits');
+const sidebarWeekCredits = document.querySelector('#sidebarWeekCredits');
+const mobileSidebarWeekCredits = document.querySelector('#mobileSidebarWeekCredits');
 let conversationVersion = 0;
 let isResponding = false;
 let selectedModelId = 'claude-haiku-5-5';
@@ -170,6 +172,9 @@ setInterval(() => updateGreeting(), 60000);
 const CONVERSATIONS_STORAGE_KEY = 'essuria.conversations.v1';
 let activeConversationId = null;
 let conversationFilter = 'all';
+const conversationFilterOptions = ['all', 'active', 'archived'];
+const conversationFilterLabels = { all: 'Toutes', active: 'Actives', archived: 'Archivées' };
+const conversationFilterIcons = { all: 'filter', active: 'message', archived: 'archive' };
 let conversations = loadConversations();
 
 function createId() {
@@ -429,8 +434,15 @@ function loadSampleConversation() {
 
 function setConversationFilter(value) {
   conversationFilter = value;
-  document.querySelectorAll('.conversation-filter').forEach((select) => {
-    select.value = value;
+  const currentIndex = conversationFilterOptions.indexOf(value);
+  const nextValue = conversationFilterOptions[(currentIndex + 1) % conversationFilterOptions.length];
+  document.querySelectorAll('.conversation-filter').forEach((button) => {
+    const label = conversationFilterLabels[value];
+    const nextLabel = conversationFilterLabels[nextValue];
+    button.dataset.filter = value;
+    button.setAttribute('aria-label', `Filtrer les conversations : ${label}. Cliquer pour ${nextLabel}.`);
+    button.title = `Filtre : ${label}`;
+    button.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[conversationFilterIcons[value]]}</svg>`;
   });
   renderConversationLists();
 }
@@ -449,6 +461,8 @@ function resizeInput() {
 
 const messageMetadata = new WeakMap();
 const iconPaths = {
+  filter: '<path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/>',
+  message: '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/>',
   copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
   regenerate: '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>',
   flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
@@ -585,6 +599,9 @@ function updateQuotaDisplay(remaining) {
   if (!remaining) return;
   if (windowCredits) windowCredits.textContent = `${remaining.window.toLocaleString('fr-FR')} crédits`;
   if (weekCredits) weekCredits.textContent = `${remaining.week.toLocaleString('fr-FR')} crédits`;
+  const sidebarQuota = `${remaining.week.toLocaleString('fr-FR')} crédits / semaine`;
+  if (sidebarWeekCredits) sidebarWeekCredits.textContent = sidebarQuota;
+  if (mobileSidebarWeekCredits) mobileSidebarWeekCredits.textContent = sidebarQuota;
 }
 
 function renderAttachments() {
@@ -676,6 +693,21 @@ async function getAuthToken() {
     return null;
   }
 }
+
+async function refreshQuotaDisplay() {
+  const token = await getAuthToken();
+  if (!token) return;
+  try {
+    const response = await fetch('/api/credits?plan=gratuit', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) return;
+    const data = await response.json();
+    updateQuotaDisplay(data);
+  } catch {}
+}
+
+window.essuriaRefreshQuota = refreshQuotaDisplay;
 
 async function sendChatMessage(text, currentAttachments, token, version, replaceArticle = null, model = selectedModelId) {
   const replaceMetadata = replaceArticle ? messageMetadata.get(replaceArticle) : null;
@@ -809,9 +841,13 @@ desktopChatTab.addEventListener('click', resetConversation);
 desktopSampleTab.addEventListener('click', loadSampleConversation);
 sidebarSearch.addEventListener('input', renderConversationLists);
 conversationSearch.addEventListener('input', renderConversationLists);
-document.querySelectorAll('.conversation-filter').forEach((select) => {
-  select.addEventListener('change', () => setConversationFilter(select.value));
+document.querySelectorAll('.conversation-filter').forEach((button) => {
+  button.addEventListener('click', () => {
+    const currentIndex = conversationFilterOptions.indexOf(conversationFilter);
+    setConversationFilter(conversationFilterOptions[(currentIndex + 1) % conversationFilterOptions.length]);
+  });
 });
+setConversationFilter(conversationFilter);
 addButton.addEventListener('click', () => fileInput.click());
 microphoneButton.addEventListener('click', toggleVoiceRecognition);
 fileInput.addEventListener('change', handleFiles);
