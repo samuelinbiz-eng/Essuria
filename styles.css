@@ -1023,6 +1023,72 @@ textarea:focus-visible {
   line-height: 1.5;
 }
 
+.auth-providers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.auth-provider {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: #f5f5f3;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.auth-provider:hover {
+  background: #ececea;
+}
+
+.auth-provider:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.auth-provider svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.auth-divider span {
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  .auth-provider span {
+    display: none;
+  }
+
+  .auth-provider {
+    padding: 10px;
+  }
+}
+
 .auth-form label {
   font-size: 14px;
   font-weight: 600;
@@ -1047,7 +1113,9 @@ textarea:focus-visible {
 .auth-form.is-profile label,
 .auth-form.is-profile input,
 .auth-form.is-profile #authSubmit,
-.auth-form.is-profile #authToggle {
+.auth-form.is-profile #authToggle,
+.auth-form.is-profile .auth-providers,
+.auth-form.is-profile .auth-divider {
   display: none;
 }
 
@@ -1583,8 +1651,8 @@ textarea {
 .app-shell:has(.auth-dialog[open]) .primary-column,
 .app-shell:has(.auth-dialog[open]) .desktop-sidebar,
 .app-shell:has(.auth-dialog[open]) .desktop-aside {
-  transform: scale(0.96);
-  filter: blur(4px);
+  transform: scale(0.98);
+  filter: blur(1px);
   pointer-events: none;
 }
 

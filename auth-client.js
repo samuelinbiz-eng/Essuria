@@ -8,6 +8,12 @@ const authSubmit = document.querySelector('#authSubmit');
 const authToggle = document.querySelector('#authToggle');
 const authClose = document.querySelector('#authClose');
 const logoutButton = document.querySelector('#logoutButton');
+const providerButtons = document.querySelectorAll('[data-auth-provider]');
+const providerIds = {
+  google: 'google.com',
+  microsoft: 'microsoft.com',
+  yahoo: 'yahoo.com',
+};
 
 let auth = null;
 let authSdk = null;
@@ -31,6 +37,32 @@ function openAuthDialog() {
   updateAuthUI();
   dialog.showModal();
 }
+
+function setProviderButtonsDisabled(disabled) {
+  providerButtons.forEach((button) => {
+    button.disabled = disabled;
+  });
+}
+
+async function signInWithProvider(providerId) {
+  if (!auth || !authSdk) return;
+  setProviderButtonsDisabled(true);
+  try {
+    const provider = providerId === 'google.com'
+      ? new authSdk.GoogleAuthProvider()
+      : new authSdk.OAuthProvider(providerId);
+    await authSdk.signInWithPopup(auth, provider);
+    dialog.close();
+  } catch {
+    return;
+  } finally {
+    setProviderButtonsDisabled(false);
+  }
+}
+
+providerButtons.forEach((button) => {
+  button.addEventListener('click', () => signInWithProvider(providerIds[button.dataset.authProvider]));
+});
 
 async function initializeAuth() {
   if (!config) return;
