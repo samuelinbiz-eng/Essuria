@@ -262,33 +262,6 @@ textarea:focus-visible {
   font-size: 14.4px;
 }
 
-.typing {
-  display: flex;
-  flex-direction: row;
-  align-self: flex-start;
-  gap: 5px;
-  align-items: center;
-  padding: 14px 16px;
-  border-radius: 10px;
-  background: #f5f5f3;
-}
-
-.typing span {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #8a8a84;
-  animation: bounce 1.2s infinite;
-}
-
-.typing span:nth-child(2) {
-  animation-delay: 0.15s;
-}
-
-.typing span:nth-child(3) {
-  animation-delay: 0.3s;
-}
-
 .composer-area {
   flex: 0 0 auto;
   padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
@@ -562,25 +535,6 @@ textarea:focus-visible {
   height: 7px;
   border-radius: 50%;
   background: #7c8b6f;
-}
-
-.composer-message {
-  min-height: 18px;
-  margin: 6px 6px 0;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-@keyframes bounce {
-  0%,
-  60%,
-  100% {
-    transform: translateY(0);
-  }
-  30% {
-    transform: translateY(-4px);
-  }
 }
 
 @media (min-width: 700px) {
@@ -1091,13 +1045,6 @@ textarea:focus-visible {
 .auth-form.is-profile #authSubmit,
 .auth-form.is-profile #authToggle {
   display: none;
-}
-
-.auth-error {
-  min-height: 18px;
-  margin: 0;
-  color: #a33;
-  font-size: 14.4px;
 }
 
 .auth-submit,

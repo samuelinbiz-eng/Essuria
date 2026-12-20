@@ -182,7 +182,6 @@
             <textarea id="messageInput" rows="1" placeholder="Comment puis-je vous aider aujourd’hui ?" autocomplete="off"></textarea>
             <input id="fileInput" type="file" accept=".txt,.md,.csv,.json,text/*,application/json" multiple hidden>
             <div class="attachment-list" id="attachmentList" aria-live="polite"></div>
-            <p class="composer-message" id="composerMessage" role="status"></p>
             <div class="composer-actions">
               <button class="icon-button" id="addButton" type="button" aria-label="Ajouter un fichier"><svg
   class="lucide lucide-paperclip"
@@ -456,7 +455,6 @@
           <input id="authEmail" type="email" autocomplete="email" required>
           <label for="authPassword">Mot de passe</label>
           <input id="authPassword" type="password" autocomplete="current-password" minlength="6" required>
-          <p class="auth-error" id="authError" role="alert"></p>
           <button class="auth-submit" id="authSubmit" type="submit">Se connecter</button>
           <button class="auth-secondary" id="authToggle" type="button">Créer un compte</button>
           <button class="auth-secondary" id="logoutButton" type="button" hidden>Se déconnecter</button>

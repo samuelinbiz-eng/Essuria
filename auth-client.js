@@ -4,7 +4,6 @@ const form = document.querySelector('#authForm');
 const authTitle = document.querySelector('#authTitle');
 const authEmail = document.querySelector('#authEmail');
 const authPassword = document.querySelector('#authPassword');
-const authError = document.querySelector('#authError');
 const authSubmit = document.querySelector('#authSubmit');
 const authToggle = document.querySelector('#authToggle');
 const authClose = document.querySelector('#authClose');
@@ -14,18 +13,6 @@ let auth = null;
 let authSdk = null;
 let currentUser = null;
 let mode = 'signin';
-
-function translateAuthError(code) {
-  const messages = {
-    'auth/invalid-credential': 'E-mail ou mot de passe incorrect.',
-    'auth/wrong-password': 'E-mail ou mot de passe incorrect.',
-    'auth/user-not-found': 'E-mail ou mot de passe incorrect.',
-    'auth/email-already-in-use': 'Cet e-mail est déjà utilisé.',
-    'auth/weak-password': 'Le mot de passe doit contenir au moins 6 caractères.',
-    'auth/invalid-email': 'E-mail invalide.',
-  };
-  return messages[code] || 'Authentification impossible. Réessayez.';
-}
 
 function updateAuthUI() {
   const isProfile = Boolean(currentUser);
@@ -41,12 +28,6 @@ function updateAuthUI() {
 }
 
 function openAuthDialog() {
-  if (!auth) {
-    authError.textContent = config ? 'L’authentification Firebase est en cours de chargement.' : 'Firebase n’est pas configuré localement.';
-    dialog.showModal();
-    return;
-  }
-  authError.textContent = '';
   updateAuthUI();
   dialog.showModal();
 }
@@ -73,14 +54,12 @@ document.querySelectorAll('[data-auth-open]').forEach((button) => {
 authClose.addEventListener('click', () => dialog.close());
 authToggle.addEventListener('click', () => {
   mode = mode === 'signin' ? 'signup' : 'signin';
-  authError.textContent = '';
   updateAuthUI();
 });
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!auth || !authSdk) return;
-  authError.textContent = '';
   authSubmit.disabled = true;
   try {
     if (mode === 'signin') {
@@ -89,8 +68,8 @@ form.addEventListener('submit', async (event) => {
       await authSdk.createUserWithEmailAndPassword(auth, authEmail.value, authPassword.value);
     }
     dialog.close();
-  } catch (error) {
-    authError.textContent = translateAuthError(error.code);
+  } catch {
+    return;
   } finally {
     authSubmit.disabled = false;
   }
@@ -100,7 +79,6 @@ logoutButton.addEventListener('click', async () => {
   if (!auth || !authSdk) return;
   await authSdk.signOut(auth);
   dialog.close();
-  window.showComposerMessage?.('Vous êtes déconnecté.');
 });
 
 window.essuriaAuth = {
