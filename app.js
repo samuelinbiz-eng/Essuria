@@ -53,7 +53,7 @@ function setView(view) {
   chatScreen.classList.toggle('is-active', !isHome);
   homeScreen.setAttribute('aria-hidden', String(!isHome));
   chatScreen.setAttribute('aria-hidden', String(isHome));
-  if (isHome) updateGreeting();
+  if (isHome) updateGreeting(true);
   scrollToBottom();
 }
 
@@ -71,21 +71,89 @@ function setDesktopTab(activeTab) {
   });
 }
 
-function updateGreeting() {
-  const hour = new Date().getHours();
-  if (hour < 6) {
-    greeting.textContent = 'Discussion nocturne ? Allons-y !';
-  } else if (hour < 12) {
-    greeting.textContent = 'Une idée pour ce matin ? On y va !';
-  } else if (hour < 18) {
-    greeting.textContent = 'Pause pour échanger ? Allons-y !';
-  } else {
-    greeting.textContent = 'On discute de ta journée ? On y va !';
-  }
+const greetingPhrases = {
+  night: [
+    'Discussion nocturne ? Dis-moi tout.',
+    'Une idée qui te trotte dans la tête ? Je t’écoute.',
+    'On fait le point sur tes pensées ? Je suis là.',
+    'Envie de discuter de tes projets ? Raconte-moi.',
+    'Une question qui te tourmente ? On en parle.',
+    'Tu as besoin de souffler un peu ? Je t’écoute.',
+    'Qu’est-ce qui te trotte dans la tête ? Dis-moi.',
+    'On parle de tes idées de la nuit ? Je suis là.',
+    'Une pensée à partager avant de dormir ? Je t’écoute.',
+    'Envie d’échanger sans filtre ? Raconte-moi.',
+    'Tu as une question en tête ? Je suis là.',
+    'On fait une pause pour discuter ? Dis-moi tout.',
+  ],
+  morning: [
+    'Un nouveau jour, une nouvelle idée ? Dis-moi.',
+    'Qu’est-ce qui te trotte dans la tête ce matin ? Je t’écoute.',
+    'On commence la journée par une conversation ? Raconte-moi.',
+    'Une idée à explorer aujourd’hui ? Je suis là.',
+    'Tu as un projet en tête ? Dis-m’en plus.',
+    'On fait le point sur tes envies ? Je t’écoute.',
+    'Une question à poser avant de se lancer ? Je suis là.',
+    'Quoi de neuf dans ta tête ce matin ? Raconte.',
+    'Envie de partager une idée ? Je t’écoute.',
+    'On transforme une idée en conversation ? Dis-moi.',
+    'Tu as besoin d’une étincelle ? Je suis là.',
+    'Parle-moi de ce qui t’anime aujourd’hui.',
+  ],
+  afternoon: [
+    'Pause pour échanger ? Dis-moi tout.',
+    'On fait le point sur tes idées ? Je t’écoute.',
+    'Une question en tête cet après-midi ? Je suis là.',
+    'Envie de partager une idée ? Raconte-moi.',
+    'On prend cinq minutes pour discuter ? Je t’écoute.',
+    'Qu’est-ce qui te trotte dans la tête ? Dis-m’en plus.',
+    'Tu veux avancer sur un projet ? Je suis là.',
+    'Une idée à creuser ensemble ? Raconte.',
+    'On en parle un peu ? Je t’écoute.',
+    'Tu as besoin d’un nouvel angle ? Je suis là.',
+    'Quoi de neuf dans tes projets ? Dis-moi.',
+    'On échange sur ce qui te trotte dans la tête ?',
+  ],
+  evening: [
+    'On discute de ta journée ? Je t’écoute.',
+    'Qu’est-ce qui t’a marqué aujourd’hui ? Raconte.',
+    'Envie de faire le point sur tes idées ? Je suis là.',
+    'Une pensée à partager avant de dormir ? Dis-moi.',
+    'On termine la journée en discutant ? Je t’écoute.',
+    'Tu as une question qui te trotte dans la tête ? Je suis là.',
+    'Parle-moi de ce qui t’anime ce soir.',
+    'On fait un petit bilan de la journée ? Raconte.',
+    'Envie d’échanger sans filtre ? Je t’écoute.',
+    'Qu’est-ce qui te trotte dans la tête ce soir ? Dis-moi.',
+    'Tu veux partager une idée de la journée ? Je suis là.',
+    'On en parle avant de continuer ? Je t’écoute.',
+  ],
+};
+let greetingPeriod = '';
+let greetingPhrase = '';
+
+function getGreetingPeriod(hour) {
+  if (hour < 6) return 'night';
+  if (hour < 12) return 'morning';
+  if (hour < 18) return 'afternoon';
+  return 'evening';
 }
 
-updateGreeting();
-setInterval(updateGreeting, 60000);
+function updateGreeting(forceNew = false) {
+  const period = getGreetingPeriod(new Date().getHours());
+  if (forceNew || period !== greetingPeriod) {
+    const phrases = greetingPhrases[period];
+    const nextPhrase = phrases[Math.floor(Math.random() * phrases.length)];
+    greetingPhrase = nextPhrase === greetingPhrase
+      ? phrases[(phrases.indexOf(nextPhrase) + 1) % phrases.length]
+      : nextPhrase;
+    greetingPeriod = period;
+  }
+  greeting.textContent = greetingPhrase;
+}
+
+updateGreeting(true);
+setInterval(() => updateGreeting(), 60000);
 
 function updateSendState() {
   sendButton.disabled = isResponding || (!messageInput.value.trim() && attachments.length === 0);
