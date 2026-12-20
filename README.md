@@ -34,7 +34,8 @@ npm test
 - `server/firebaseAdmin.js` initialise Firebase Admin.
 - `server/firebaseAuth.js` vérifie les jetons d’authentification Firebase et extrait les jetons Bearer.
 - `server/firestoreCreditCounter.js` stocke les crédits avec des transactions Firestore.
-- `firestore.rules` bloque l’accès client direct aux données ; seul le serveur Admin écrit les crédits.
+- `POST /api/report` enregistre les réponses signalées dans la collection Firestore `reports` via Firebase Admin.
+- `firestore.rules` bloque l’accès client direct aux données ; seul le serveur Admin écrit les crédits et les signalements.
 
 Configuration locale :
 
@@ -56,6 +57,7 @@ L’interface statique est servie depuis `index.html` et les fonctions serverles
 - `GET /api/credits?plan=gratuit` retourne les crédits restants.
 - `POST /api/credits/check` valide une réservation sans la persister.
 - `POST /api/chat` authentifie l’utilisateur, réserve les crédits, appelle le fournisseur IA, puis règle ou rembourse les crédits.
+- `POST /api/report` authentifie l’utilisateur et enregistre un prompt/une réponse dans Firestore.
 
 Pour le fournisseur IA compatible OpenAI, configurez sur Vercel :
 

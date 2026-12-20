@@ -231,6 +231,68 @@ textarea:focus-visible {
   font-size: 14.4px;
 }
 
+.message-actions {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+  opacity: 0.65;
+  transition: opacity 0.2s ease;
+}
+
+.message:hover .message-actions,
+.message:focus-within .message-actions {
+  opacity: 1;
+}
+
+.message.user .message-actions {
+  justify-content: flex-end;
+}
+
+.message-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.message-action:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.message-action:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.message-action svg {
+  width: 16px;
+  height: 16px;
+}
+
+.message.is-reported [data-action="flag"] {
+  color: #7c8b6f;
+}
+
+.prompt-edit {
+  width: 100%;
+  min-height: 70px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #f5f5f3;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  resize: vertical;
+}
+
 .composer-area {
   flex: 0 0 auto;
   padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
@@ -1640,9 +1702,8 @@ textarea {
 .desktop-sidebar,
 .desktop-aside {
   transform: scale(1);
-  filter: blur(0);
   transform-origin: center;
-  transition: transform 0.25s ease, filter 0.25s ease;
+  transition: transform 0.25s ease;
 }
 
 .app-shell:has(.side-menu.is-open) .primary-column,
@@ -1652,7 +1713,6 @@ textarea {
 .app-shell:has(.auth-dialog[open]) .desktop-sidebar,
 .app-shell:has(.auth-dialog[open]) .desktop-aside {
   transform: scale(0.98);
-  filter: blur(1px);
   pointer-events: none;
 }
 

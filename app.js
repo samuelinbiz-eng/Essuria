@@ -165,23 +165,123 @@ function resizeInput() {
   updateSendState();
 }
 
-function appendUserMessage(text) {
+const messageMetadata = new WeakMap();
+const iconPaths = {
+  copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  regenerate: '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>',
+  flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  save: '<path d="M20 6 9 17l-5-5"/>',
+  close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+};
+
+function createIconButton(label, icon, onClick) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'message-action';
+  button.dataset.action = icon;
+  button.setAttribute('aria-label', label);
+  button.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[icon]}</svg>`;
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+function createMessageActions(...buttons) {
+  const actions = document.createElement('div');
+  actions.className = 'message-actions';
+  actions.append(...buttons);
+  return actions;
+}
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+  } catch {}
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.append(textarea);
+  textarea.select();
+  try {
+    document.execCommand('copy');
+  } catch {}
+  textarea.remove();
+}
+
+function renderUserActions(article) {
+  const metadata = messageMetadata.get(article);
+  const actions = article.querySelector('.message-actions');
+  actions.replaceChildren(
+    createIconButton('Modifier le prompt', 'edit', () => startPromptEdit(article)),
+    createIconButton('Copier le prompt', 'copy', () => copyText(metadata.prompt)),
+  );
+}
+
+function startPromptEdit(article) {
+  if (article.querySelector('.prompt-edit')) return;
+  const paragraph = article.querySelector('.message-text');
+  const actions = article.querySelector('.message-actions');
+  const metadata = messageMetadata.get(article);
+  const textarea = document.createElement('textarea');
+  textarea.className = 'prompt-edit';
+  textarea.rows = 2;
+  textarea.value = metadata.prompt;
+  const saveButton = createIconButton('Enregistrer le prompt', 'save', () => {
+    const value = textarea.value.trim();
+    if (!value) return;
+    metadata.prompt = value;
+    paragraph.textContent = value;
+    textarea.remove();
+    paragraph.hidden = false;
+    renderUserActions(article);
+  });
+  const cancelButton = createIconButton('Annuler la modification', 'close', () => {
+    textarea.remove();
+    paragraph.hidden = false;
+    renderUserActions(article);
+  });
+  paragraph.hidden = true;
+  actions.replaceChildren(saveButton, cancelButton);
+  article.insertBefore(textarea, actions);
+  textarea.focus();
+}
+
+function appendUserMessage(text, attachments = [], prompt = text) {
   const article = document.createElement('article');
   const paragraph = document.createElement('p');
   article.className = 'message user';
+  paragraph.className = 'message-text';
   paragraph.textContent = text;
-  article.append(paragraph);
+  messageMetadata.set(article, { prompt, attachments });
+  article.append(paragraph, createMessageActions());
   chatMessages.append(article);
+  renderUserActions(article);
+  return article;
 }
 
-function appendAssistantText(text) {
+function createAssistantMessage(text, prompt, attachments, model) {
   const article = document.createElement('article');
   const paragraph = document.createElement('p');
   article.className = 'message assistant';
-  paragraph.className = 'assistant-text';
+  paragraph.className = 'assistant-text message-text';
   paragraph.textContent = text;
-  article.append(paragraph);
+  const metadata = { prompt, attachments, model, response: text };
+  messageMetadata.set(article, metadata);
+  const copyButton = createIconButton('Copier la réponse', 'copy', () => copyText(metadata.response));
+  const regenerateButton = createIconButton('Recommencer la réponse', 'regenerate', () => regenerateAssistantMessage(article));
+  const reportButton = createIconButton('Signaler la réponse', 'flag', () => reportAssistantMessage(article));
+  article.append(paragraph, createMessageActions(copyButton, regenerateButton, reportButton));
+  return article;
+}
+
+function appendAssistantText(text, prompt = '', attachments = [], model = selectedModelId) {
+  const article = createAssistantMessage(text, prompt, attachments, model);
   chatMessages.append(article);
+  return article;
 }
 
 function updateQuotaDisplay(remaining) {
@@ -280,7 +380,7 @@ async function getAuthToken() {
   }
 }
 
-async function sendChatMessage(text, currentAttachments, token, version) {
+async function sendChatMessage(text, currentAttachments, token, version, replaceArticle = null, model = selectedModelId) {
   const response = await fetch('/api/chat', {
     method: 'POST',
     headers: {
@@ -289,7 +389,7 @@ async function sendChatMessage(text, currentAttachments, token, version) {
     },
     body: JSON.stringify({
       plan: 'gratuit',
-      model: selectedModelId,
+      model,
       messages: [{ role: 'user', content: text }],
       attachments: currentAttachments,
       useSearch: false,
@@ -301,8 +401,72 @@ async function sendChatMessage(text, currentAttachments, token, version) {
     throw error;
   }
   if (version !== conversationVersion) return;
-  appendAssistantText(data.message);
+  if (replaceArticle) {
+    replaceArticle.replaceWith(createAssistantMessage(data.message, text, currentAttachments, model));
+  } else {
+    appendAssistantText(data.message, text, currentAttachments, model);
+  }
   updateQuotaDisplay(data.remaining);
+}
+
+async function regenerateAssistantMessage(article) {
+  if (isResponding) return;
+  const metadata = messageMetadata.get(article);
+  if (!metadata) return;
+  const version = conversationVersion;
+  const token = await getAuthToken();
+  if (version !== conversationVersion) return;
+  if (!token) {
+    window.essuriaAuth?.open();
+    return;
+  }
+  isResponding = true;
+  updateSendState();
+  try {
+    await sendChatMessage(metadata.prompt, metadata.attachments, token, version, article, metadata.model || selectedModelId);
+  } catch {
+    return;
+  } finally {
+    if (version === conversationVersion) {
+      isResponding = false;
+      updateSendState();
+      scrollToBottom();
+    }
+  }
+}
+
+async function reportAssistantMessage(article) {
+  const metadata = messageMetadata.get(article);
+  const reportButton = article.querySelector('[data-action="flag"]');
+  if (!metadata || !metadata.response || reportButton.disabled) return;
+  const token = await getAuthToken();
+  if (!token) {
+    window.essuriaAuth?.open();
+    return;
+  }
+  reportButton.disabled = true;
+  try {
+    const response = await fetch('/api/report', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        prompt: metadata.prompt,
+        response: metadata.response,
+        model: metadata.model,
+      }),
+    });
+    if (response.ok) {
+      article.classList.add('is-reported');
+      reportButton.setAttribute('aria-label', 'Réponse signalée');
+    } else {
+      reportButton.disabled = false;
+    }
+  } catch {
+    reportButton.disabled = false;
+  }
 }
 
 function resetConversation() {
@@ -321,12 +485,13 @@ function resetConversation() {
 function loadSampleConversation() {
   conversationVersion += 1;
   isResponding = false;
-  chatMessages.innerHTML = `
-    <article class="message user"><p>Je lance une application de productivité. Peux-tu me proposer une campagne marketing ?</p></article>
-    <article class="message assistant"><p>Voici une première piste :</p><ul><li>Cibler les travailleurs à distance.</li><li>Mettre en avant un gain de temps concret.</li><li>Partager des conseils courts sur LinkedIn et Instagram.</li></ul></article>
-    <article class="message user"><p>Quels canaux privilégier ?</p></article>
-    <article class="message assistant"><p>Commencez par LinkedIn pour une audience professionnelle, Instagram pour des conseils rapides et YouTube Shorts pour des tutoriels.</p></article>
-  `;
+  chatMessages.replaceChildren();
+  const firstPrompt = 'Je lance une application de productivité. Peux-tu me proposer une campagne marketing ?';
+  appendUserMessage(firstPrompt);
+  appendAssistantText('Voici une première piste : cibler les travailleurs à distance, mettre en avant un gain de temps concret et partager des conseils courts sur LinkedIn et Instagram.', firstPrompt);
+  const secondPrompt = 'Quels canaux privilégier ?';
+  appendUserMessage(secondPrompt);
+  appendAssistantText('Commencez par LinkedIn pour une audience professionnelle, Instagram pour des conseils rapides et YouTube Shorts pour des tutoriels.', secondPrompt);
   setView('chat');
   setDesktopTab(desktopSampleTab);
   scrollToBottom();
@@ -418,7 +583,7 @@ chatForm.addEventListener('submit', async (event) => {
     return;
   }
   setView('chat');
-  appendUserMessage(text || currentAttachments.map((attachment) => attachment.name).join(', '));
+  appendUserMessage(text || currentAttachments.map((attachment) => attachment.name).join(', '), currentAttachments, text);
   scrollToBottom();
   messageInput.value = '';
   attachments = [];
