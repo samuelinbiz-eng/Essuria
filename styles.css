@@ -1,11 +1,11 @@
 :root {
-  --bg: #f3f1ea;
-  --surface: #fffefb;
-  --surface-muted: #f0eee7;
-  --text: #1d1c19;
-  --muted: #77736a;
-  --line: #e3e0d7;
-  --accent: #1d1c19;
+  --bg: #f4f4f2;
+  --surface: #fbfbfa;
+  --surface-muted: #eeeeec;
+  --text: #1d1d1b;
+  --muted: #74746f;
+  --line: #deded9;
+  --accent: #1d1d1b;
   --serif: Georgia, "Times New Roman", serif;
   --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -23,7 +23,7 @@ body {
   margin: 0;
   display: flex;
   justify-content: center;
-  background: #e8e5dd;
+  background: #e9e9e6;
   color: var(--text);
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
@@ -91,7 +91,7 @@ textarea:focus-visible {
   height: 42px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 8px;
   background: transparent;
   color: var(--text);
   transition: background 0.2s, transform 0.2s;
@@ -120,9 +120,9 @@ textarea:focus-visible {
   max-width: 100%;
   padding: 10px 15px;
   border: 0;
-  border-radius: 999px;
-  background: #e7e4dc;
-  color: #5f5b53;
+  border-radius: 8px;
+  background: #e9e9e6;
+  color: #5f5f5a;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -131,7 +131,7 @@ textarea:focus-visible {
 
 .plan-pill span {
   margin: 0 5px;
-  color: #8a857b;
+  color: #8a8a84;
 }
 
 .app-main {
@@ -176,7 +176,7 @@ textarea:focus-visible {
 
 .brand-name {
   margin: 0 0 26px;
-  color: #6f6a61;
+  color: #6f6f69;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.28em;
@@ -214,7 +214,7 @@ textarea:focus-visible {
   padding: 14px 2px 24px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-color: #d4d0c6 transparent;
+  scrollbar-color: #d4d4cf transparent;
   scrollbar-width: thin;
 }
 
@@ -244,15 +244,15 @@ textarea:focus-visible {
 .message.user {
   align-self: flex-end;
   padding: 12px 16px;
-  border-radius: 18px 18px 5px 18px;
-  background: #e5e2da;
-  color: #2d2b27;
+  border-radius: 10px 10px 4px 10px;
+  background: #e9e9e6;
+  color: #2d2d2a;
 }
 
 .message.assistant {
   align-self: flex-start;
   max-width: 100%;
-  color: #37342e;
+  color: #373732;
 }
 
 .message.assistant .prototype-note {
@@ -268,15 +268,15 @@ textarea:focus-visible {
   gap: 5px;
   align-items: center;
   padding: 14px 16px;
-  border-radius: 18px 18px 5px 18px;
-  background: #e5e2da;
+  border-radius: 10px 10px 4px 10px;
+  background: #e9e9e6;
 }
 
 .typing span {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #8a857b;
+  background: #8a8a84;
   animation: bounce 1.2s infinite;
 }
 
@@ -291,13 +291,13 @@ textarea:focus-visible {
 .composer-area {
   flex: 0 0 auto;
   padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
-  background: linear-gradient(to bottom, rgba(243, 241, 234, 0), var(--bg) 18%);
+  background: linear-gradient(to bottom, rgba(244, 244, 242, 0), var(--bg) 18%);
 }
 
 .composer {
   padding: 14px 12px 12px;
   border: 1px solid var(--line);
-  border-radius: 24px;
+  border-radius: 12px;
   background: var(--surface);
   box-shadow: 0 10px 30px rgba(40, 37, 29, 0.07);
 }
@@ -319,7 +319,7 @@ textarea:focus-visible {
 }
 
 .composer textarea::placeholder {
-  color: #918c82;
+  color: #92928c;
   opacity: 1;
 }
 
@@ -350,9 +350,9 @@ textarea:focus-visible {
   max-width: 100%;
   padding: 8px 10px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 8px;
   background: transparent;
-  color: #5f5b53;
+  color: #5f5f5a;
   font-size: 12px;
   font-weight: 600;
 }
@@ -380,7 +380,7 @@ textarea:focus-visible {
   padding: 6px;
   transform: translateX(-50%);
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 10px;
   background: var(--surface);
   box-shadow: 0 16px 40px rgba(40, 37, 29, 0.14);
 }
@@ -393,7 +393,7 @@ textarea:focus-visible {
   width: 100%;
   padding: 11px 12px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text);
   font-size: 13px;
@@ -418,7 +418,7 @@ textarea:focus-visible {
   height: 38px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 8px;
   background: var(--accent);
   color: #fff;
   transition: opacity 0.2s, transform 0.2s;
@@ -445,7 +445,7 @@ textarea:focus-visible {
 
 .composer-note {
   margin: 10px 8px 0;
-  color: #8a857b;
+  color: #8a8a84;
   font-size: 10px;
   line-height: 1.4;
   text-align: center;
@@ -512,7 +512,7 @@ textarea:focus-visible {
   width: 100%;
   padding: 13px 14px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 8px;
   background: transparent;
   color: var(--text);
   font-size: 14px;
@@ -554,8 +554,8 @@ textarea:focus-visible {
   max-width: calc(100% - 40px);
   padding: 11px 16px;
   transform: translate(-50%, 8px);
-  border-radius: 999px;
-  background: #1d1c19;
+  border-radius: 8px;
+  background: #1d1d1b;
   color: #fff;
   font-size: 12px;
   line-height: 1.4;
@@ -588,8 +588,8 @@ textarea:focus-visible {
 
   .app-shell {
     height: min(880px, calc(100dvh - 48px));
-    border: 1px solid #dedbd2;
-    border-radius: 32px;
+    border: 1px solid #dcdcd7;
+    border-radius: 16px;
     box-shadow: 0 24px 80px rgba(40, 37, 29, 0.12);
   }
 }
@@ -647,7 +647,7 @@ textarea:focus-visible {
   gap: 6px;
   padding: 16px 18px;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 10px;
   background: var(--surface);
   color: var(--text);
   text-align: left;
@@ -657,7 +657,7 @@ textarea:focus-visible {
 
 .suggestion-card:hover {
   transform: translateY(-2px);
-  border-color: #cfcbc0;
+  border-color: #cfcfc9;
   box-shadow: 0 12px 28px rgba(40, 37, 29, 0.08);
 }
 
@@ -679,7 +679,7 @@ textarea:focus-visible {
   padding: 24px 18px 18px;
   overflow-y: auto;
   border-right: 1px solid var(--line);
-  background: #f8f6f0;
+  background: #f7f7f5;
 }
 
 .desktop-brand {
@@ -709,7 +709,7 @@ textarea:focus-visible {
   width: 100%;
   padding: 12px 14px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 8px;
   background: var(--accent);
   color: #fff;
   font-size: 13px;
@@ -738,9 +738,9 @@ textarea:focus-visible {
   width: 100%;
   padding: 11px 12px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 6px;
   background: transparent;
-  color: #5f5b53;
+  color: #5f5f5a;
   font-size: 13px;
   text-align: left;
 }
@@ -765,7 +765,7 @@ textarea:focus-visible {
   margin-top: auto;
   padding: 16px;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 10px;
   background: var(--surface);
 }
 
@@ -797,7 +797,7 @@ textarea:focus-visible {
   width: 100%;
   padding: 10px 12px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--accent);
   color: #fff;
   font-size: 12px;
@@ -824,7 +824,7 @@ textarea:focus-visible {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #e5e2da;
+  background: #e9e9e6;
   font-family: var(--serif);
   font-size: 16px;
 }
@@ -847,13 +847,13 @@ textarea:focus-visible {
   padding: 24px 18px;
   overflow-y: auto;
   border-left: 1px solid var(--line);
-  background: #f8f6f0;
+  background: #f7f7f5;
 }
 
 .aside-card {
   padding: 16px;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 10px;
   background: var(--surface);
 }
 
@@ -1041,7 +1041,7 @@ textarea:focus-visible {
   padding: 0;
   overflow-y: auto;
   border: 1px solid var(--line);
-  border-radius: 24px;
+  border-radius: 12px;
   background: var(--surface);
   color: var(--text);
   box-shadow: 0 24px 80px rgba(40, 37, 29, 0.2);
@@ -1081,7 +1081,7 @@ textarea:focus-visible {
   width: 100%;
   padding: 12px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 6px;
   background: #fff;
   color: var(--text);
   font: inherit;
@@ -1106,7 +1106,7 @@ textarea:focus-visible {
   width: 100%;
   padding: 12px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 6px;
   font-weight: 600;
 }
 
@@ -1121,7 +1121,7 @@ textarea:focus-visible {
 }
 
 #logoutButton {
-  background: #e5e2da;
+  background: #e9e9e6;
 }
 
 .attachment-list {
@@ -1136,7 +1136,7 @@ textarea:focus-visible {
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--surface-muted);
   font-size: 11px;
 }
@@ -1150,7 +1150,7 @@ textarea:focus-visible {
 }
 
 .icon-button.is-listening {
-  background: #e5e2da;
+  background: #e9e9e6;
   color: #a33;
 }
 
