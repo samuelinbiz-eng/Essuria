@@ -1568,6 +1568,26 @@ textarea {
   }
 }
 
+.primary-column,
+.desktop-sidebar,
+.desktop-aside {
+  transform: scale(1);
+  filter: blur(0);
+  transform-origin: center;
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.app-shell:has(.side-menu.is-open) .primary-column,
+.app-shell:has(.side-menu.is-open) .desktop-sidebar,
+.app-shell:has(.side-menu.is-open) .desktop-aside,
+.app-shell:has(.auth-dialog[open]) .primary-column,
+.app-shell:has(.auth-dialog[open]) .desktop-sidebar,
+.app-shell:has(.auth-dialog[open]) .desktop-aside {
+  transform: scale(0.96);
+  filter: blur(4px);
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
