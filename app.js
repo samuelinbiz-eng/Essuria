@@ -31,20 +31,15 @@ const modelOptions = document.querySelectorAll('.model-option');
 const suggestionCards = document.querySelectorAll('.suggestion-card');
 const windowCredits = document.querySelector('#windowCredits');
 const weekCredits = document.querySelector('#weekCredits');
-const toast = document.querySelector('#toast');
-
-let toastTimer;
+const composerMessage = document.querySelector('#composerMessage');
 let conversationVersion = 0;
 let isResponding = false;
 let selectedModelId = 'claude-haiku-5-5';
 let attachments = [];
 let recognition = null;
 
-function showToast(message) {
-  clearTimeout(toastTimer);
-  toast.textContent = message;
-  toast.classList.add('is-visible');
-  toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2600);
+function showComposerMessage(message) {
+  composerMessage.textContent = message;
 }
 
 function setMenu(open) {
@@ -151,28 +146,28 @@ async function handleFiles(event) {
   const allowedExtensions = ['txt', 'md', 'csv', 'json'];
   for (const file of files) {
     if (attachments.length >= 5) {
-      showToast('Vous pouvez joindre 5 fichiers au maximum.');
+      showComposerMessage('Vous pouvez joindre 5 fichiers au maximum.');
       break;
     }
     const extension = file.name.split('.').pop().toLowerCase();
     const isText = file.type.startsWith('text/') || file.type === 'application/json';
     if (!allowedExtensions.includes(extension) && !isText) {
-      showToast(`Format non pris en charge : ${file.name}`);
+      showComposerMessage(`Format non pris en charge : ${file.name}`);
       continue;
     }
     if (file.size > 100 * 1024) {
-      showToast(`Fichier trop volumineux : ${file.name}`);
+      showComposerMessage(`Fichier trop volumineux : ${file.name}`);
       continue;
     }
     try {
       const content = await file.text();
       if (content.length > 50000) {
-        showToast(`Contenu trop long : ${file.name}`);
+        showComposerMessage(`Contenu trop long : ${file.name}`);
         continue;
       }
       attachments.push({ name: file.name, type: file.type || 'text/plain', size: file.size, content });
     } catch {
-      showToast(`Impossible de lire : ${file.name}`);
+      showComposerMessage(`Impossible de lire : ${file.name}`);
     }
   }
   renderAttachments();
@@ -181,7 +176,7 @@ async function handleFiles(event) {
 function toggleVoiceRecognition() {
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {
-    showToast('La dictée vocale n’est pas disponible dans ce navigateur.');
+    showComposerMessage('La dictée vocale n’est pas disponible dans ce navigateur.');
     return;
   }
   if (recognition) {
@@ -195,14 +190,14 @@ function toggleVoiceRecognition() {
     recognition.continuous = false;
     recognition.onstart = () => {
       microphoneButton.classList.add('is-listening');
-      showToast('Dictée en cours…');
+      showComposerMessage('Dictée en cours…');
     };
     recognition.onresult = (event) => {
       const transcript = Array.from(event.results).map((result) => result[0].transcript).join(' ');
       messageInput.value = `${messageInput.value}${messageInput.value ? ' ' : ''}${transcript}`;
       resizeInput();
     };
-    recognition.onerror = () => showToast('La dictée vocale a échoué.');
+    recognition.onerror = () => showComposerMessage('La dictée vocale a échoué.');
     recognition.onend = () => {
       recognition = null;
       microphoneButton.classList.remove('is-listening');
@@ -210,7 +205,7 @@ function toggleVoiceRecognition() {
     recognition.start();
   } catch {
     recognition = null;
-    showToast('Impossible de démarrer la dictée vocale.');
+    showComposerMessage('Impossible de démarrer la dictée vocale.');
   }
 }
 
@@ -290,13 +285,13 @@ sampleChatButton.addEventListener('click', () => {
   setMenu(false);
   loadSampleConversation();
 });
-planButton.addEventListener('click', () => showToast('Les abonnements seront disponibles au lancement des paiements.'));
-upgradeButton.addEventListener('click', () => showToast('Les abonnements seront disponibles au lancement des paiements.'));
+planButton.addEventListener('click', () => showComposerMessage('Les abonnements seront disponibles au lancement des paiements.'));
+upgradeButton.addEventListener('click', () => showComposerMessage('Les abonnements seront disponibles au lancement des paiements.'));
 desktopHomeButton.addEventListener('click', () => setView('home'));
 desktopNewChatButton.addEventListener('click', resetConversation);
 desktopSampleButton.addEventListener('click', loadSampleConversation);
-desktopModelsButton.addEventListener('click', () => showToast('Les modèles inclus dans votre formule sont affichés dans le panneau de droite.'));
-desktopUpgradeButton.addEventListener('click', () => showToast('Les abonnements seront disponibles au lancement des paiements.'));
+desktopModelsButton.addEventListener('click', () => showComposerMessage('Les modèles inclus dans votre formule sont affichés dans le panneau de droite.'));
+desktopUpgradeButton.addEventListener('click', () => showComposerMessage('Les abonnements seront disponibles au lancement des paiements.'));
 suggestionCards.forEach((card) => {
   card.addEventListener('click', () => {
     messageInput.value = card.dataset.prompt;
@@ -320,7 +315,7 @@ modelOptions.forEach((option) => {
     selectedModelId = option.dataset.modelId || selectedModelId;
     modelOptions.forEach((item) => item.setAttribute('aria-selected', String(item === option)));
     setModelMenu(false);
-    showToast(`${option.dataset.model} sélectionné`);
+    showComposerMessage(`${option.dataset.model} sélectionné`);
   });
 });
 
@@ -352,7 +347,7 @@ chatForm.addEventListener('submit', async (event) => {
   const token = await getAuthToken();
   if (!token) {
     window.essuriaAuth?.open();
-    showToast('Connectez-vous pour utiliser le chat IA.');
+    showComposerMessage('Connectez-vous pour utiliser le chat IA.');
     return;
   }
   setView('chat');
@@ -370,7 +365,7 @@ chatForm.addEventListener('submit', async (event) => {
   } catch (error) {
     if (version === conversationVersion) {
       appendAssistantText(`Erreur : ${error.message}`);
-      if (error.resetAt) showToast(`Quota épuisé, renouvellement à ${error.resetAt}`);
+      if (error.resetAt) showComposerMessage(`Quota épuisé, renouvellement à ${error.resetAt}`);
     }
   } finally {
     if (version === conversationVersion) {

@@ -42,7 +42,8 @@ function updateAuthUI() {
 
 function openAuthDialog() {
   if (!auth) {
-    window.showToast?.(config ? 'L’authentification Firebase est en cours de chargement.' : 'Firebase n’est pas configuré localement.');
+    authError.textContent = config ? 'L’authentification Firebase est en cours de chargement.' : 'Firebase n’est pas configuré localement.';
+    dialog.showModal();
     return;
   }
   authError.textContent = '';
@@ -99,7 +100,7 @@ logoutButton.addEventListener('click', async () => {
   if (!auth || !authSdk) return;
   await authSdk.signOut(auth);
   dialog.close();
-  window.showToast?.('Vous êtes déconnecté.');
+  window.showComposerMessage?.('Vous êtes déconnecté.');
 });
 
 window.essuriaAuth = {
