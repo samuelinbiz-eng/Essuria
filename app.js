@@ -246,11 +246,12 @@ function createConversationOpenButton(conversation, mobile) {
 
 function startConversationRename(item, conversation) {
   if (item.querySelector('.conversation-rename')) return;
-  const openButton = item.querySelector('.conversation-open');
-  const actions = item.querySelector('.conversation-actions');
+  closeConversationMenus();
+  const row = item.querySelector('.conversation-row');
   const input = document.createElement('input');
   input.className = 'conversation-rename';
   input.value = conversation.title;
+  input.setAttribute('aria-label', 'Nom de la conversation');
   const saveButton = createIconButton('Enregistrer le nom', 'save', () => {
     const value = input.value.trim();
     if (!value) return;
@@ -258,8 +259,8 @@ function startConversationRename(item, conversation) {
     touchConversation(conversation);
     saveConversations();
     renderConversationLists();
-  }, 'conversation-action');
-  const cancelButton = createIconButton('Annuler le renommage', 'close', () => renderConversationLists(), 'conversation-action');
+  }, 'conversation-rename-action');
+  const cancelButton = createIconButton('Annuler le renommage', 'close', () => renderConversationLists(), 'conversation-rename-action');
   input.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') {
       event.preventDefault();
@@ -270,8 +271,7 @@ function startConversationRename(item, conversation) {
       cancelButton.click();
     }
   });
-  openButton.replaceWith(input);
-  actions.replaceChildren(saveButton, cancelButton);
+  row.replaceChildren(input, saveButton, cancelButton);
   input.focus();
 }
 
@@ -309,18 +309,63 @@ function toggleConversationArchive(id) {
   renderConversationLists();
 }
 
+function closeConversationMenus() {
+  document.querySelectorAll('.conversation-item').forEach((item) => {
+    const menu = item.querySelector('.conversation-menu');
+    const trigger = item.querySelector('.conversation-menu-trigger');
+    if (menu) menu.hidden = true;
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+  });
+}
+
+function toggleConversationMenu(item) {
+  const menu = item.querySelector('.conversation-menu');
+  const trigger = item.querySelector('.conversation-menu-trigger');
+  if (!menu || !trigger) return;
+  const shouldOpen = menu.hidden;
+  closeConversationMenus();
+  menu.hidden = !shouldOpen;
+  trigger.setAttribute('aria-expanded', String(shouldOpen));
+}
+
+function createConversationMenuButton(label, icon, onClick) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'conversation-menu-item';
+  button.setAttribute('role', 'menuitem');
+  button.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[icon]}</svg>`;
+  const text = document.createElement('span');
+  text.textContent = label;
+  button.append(text);
+  button.addEventListener('click', (event) => {
+    event.stopPropagation();
+    closeConversationMenus();
+    onClick();
+  });
+  return button;
+}
+
 function createConversationItem(conversation, mobile) {
   const item = document.createElement('div');
   item.className = 'conversation-item';
+  const row = document.createElement('div');
+  row.className = 'conversation-row';
   const openButton = createConversationOpenButton(conversation, mobile);
-  const actions = document.createElement('div');
-  actions.className = 'conversation-actions';
-  const renameButton = createIconButton('Renommer la conversation', 'edit', () => startConversationRename(item, conversation), 'conversation-action');
-  const exportButton = createIconButton('Exporter la conversation', 'export', () => exportConversation(conversation), 'conversation-action');
-  const archiveButton = createIconButton(conversation.archived ? 'Désarchiver la conversation' : 'Archiver la conversation', 'archive', () => toggleConversationArchive(conversation.id), 'conversation-action');
-  const deleteButton = createIconButton('Supprimer la conversation', 'delete', () => deleteConversation(conversation.id), 'conversation-action');
-  actions.append(renameButton, exportButton, archiveButton, deleteButton);
-  item.append(openButton, actions);
+  const trigger = createIconButton('Actions de la conversation', 'more', () => toggleConversationMenu(item), 'conversation-menu-trigger');
+  trigger.setAttribute('aria-haspopup', 'menu');
+  trigger.setAttribute('aria-expanded', 'false');
+  row.append(openButton, trigger);
+  const menu = document.createElement('div');
+  menu.className = 'conversation-menu';
+  menu.setAttribute('role', 'menu');
+  menu.hidden = true;
+  menu.append(
+    createConversationMenuButton('Renommer', 'edit', () => startConversationRename(item, conversation)),
+    createConversationMenuButton('Exporter', 'export', () => exportConversation(conversation)),
+    createConversationMenuButton(conversation.archived ? 'Désarchiver' : 'Archiver', 'archive', () => toggleConversationArchive(conversation.id)),
+    createConversationMenuButton('Supprimer', 'delete', () => deleteConversation(conversation.id)),
+  );
+  item.append(row, menu);
   return item;
 }
 
@@ -413,6 +458,7 @@ const iconPaths = {
   export: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
   archive: '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/>',
   delete: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5"/><path d="M14 11v5"/>',
+  more: '<circle cx="12" cy="5" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.5" fill="currentColor" stroke="none"/>',
 };
 
 function createIconButton(label, icon, onClick, className = 'message-action') {
@@ -798,6 +844,7 @@ chatMessages.addEventListener('click', (event) => {
 document.addEventListener('click', (event) => {
   if (!modelPicker.contains(event.target)) setModelMenu(false);
   if (!event.target.closest('.message')) closeMessageActions();
+  if (!event.target.closest('.conversation-item')) closeConversationMenus();
 });
 
 document.addEventListener('keydown', (event) => {
@@ -805,6 +852,7 @@ document.addEventListener('keydown', (event) => {
     setMenu(false);
     setModelMenu(false);
     closeMessageActions();
+    closeConversationMenus();
   }
 });
 
