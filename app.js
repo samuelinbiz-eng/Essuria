@@ -71,6 +71,16 @@ function setDesktopTab(activeTab) {
   });
 }
 
+function closeMessageActions() {
+  document.querySelectorAll('.message.is-active').forEach((message) => message.classList.remove('is-active'));
+}
+
+function toggleMessageActions(message) {
+  const shouldOpen = !message.classList.contains('is-active');
+  closeMessageActions();
+  if (shouldOpen) message.classList.add('is-active');
+}
+
 const greetingPhrases = {
   night: [
     'Discussion nocturne ? Dis-moi tout.',
@@ -178,11 +188,14 @@ const iconPaths = {
 function createIconButton(label, icon, onClick) {
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'message-action';
+  button.className = 'icon-button message-action';
   button.dataset.action = icon;
   button.setAttribute('aria-label', label);
   button.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[icon]}</svg>`;
-  button.addEventListener('click', onClick);
+  button.addEventListener('click', (event) => {
+    event.stopPropagation();
+    onClick();
+  });
   return button;
 }
 
@@ -553,14 +566,26 @@ modelOptions.forEach((option) => {
   });
 });
 
+chatMessages.addEventListener('click', (event) => {
+  const message = event.target.closest('.message');
+  if (!message || event.target.closest('.message-action, .message-actions')) return;
+  if (event.target.closest('.prompt-edit')) {
+    message.classList.add('is-active');
+    return;
+  }
+  toggleMessageActions(message);
+});
+
 document.addEventListener('click', (event) => {
   if (!modelPicker.contains(event.target)) setModelMenu(false);
+  if (!event.target.closest('.message')) closeMessageActions();
 });
 
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
     setMenu(false);
     setModelMenu(false);
+    closeMessageActions();
   }
 });
 
