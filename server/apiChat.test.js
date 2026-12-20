@@ -126,3 +126,27 @@ test('api/chat retourne une erreur de quota avec la date de renouvellement', asy
   assert.equal(res.statusCode, 429);
   assert.equal(JSON.parse(res.body).resetAt, '2026-01-01T00:00:00.000Z');
 });
+
+test('api/chat bloque la formule gratuite après la fin de l’essai', async () => {
+  const calls = { reserve: [], settle: [], remaining: [] };
+  const counter = createCounter(calls);
+  counter.reserve = async () => {
+    const error = new Error('Essai gratuit terminé : choisis une formule payante');
+    error.code = 'TRIAL_EXPIRED';
+    error.trialEndsAt = '2026-01-01T00:00:00.000Z';
+    throw error;
+  };
+  const handler = createChatHandler({
+    authenticateRequest: async () => ({ uid: 'user-1' }),
+    getCreditCounter: () => counter,
+    callAIProvider: async () => { throw new Error('provider non attendu'); },
+  });
+  const res = createResponse();
+  await handler(createRequest({
+    plan: 'gratuit',
+    model: 'claude-haiku-5-5',
+    messages: [{ role: 'user', content: 'Bonjour' }],
+  }), res);
+  assert.equal(res.statusCode, 403);
+  assert.equal(JSON.parse(res.body).trialEndsAt, '2026-01-01T00:00:00.000Z');
+});

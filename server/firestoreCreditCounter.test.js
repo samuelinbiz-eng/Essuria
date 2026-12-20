@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const { createFirestoreCreditCounter } = require('./firestoreCreditCounter');
-const { WINDOW_MS } = require('./creditRules');
+const { WINDOW_MS, DAY_MS } = require('./creditRules');
 
 const NOW = 1700000000000;
 
@@ -57,6 +57,8 @@ test('reserve et remaining persistent les crédits dans Firestore', async () => 
     window: 18900,
     week: 98900,
     windowResetsAt: new Date(NOW + WINDOW_MS).toISOString(),
+    trialEndsAt: new Date(NOW + 14 * DAY_MS).toISOString(),
+    trialExpired: false,
   };
   assert.deepEqual(await counter.remaining('firebase-user-1', 'gratuit', NOW), expected);
   const secondCounter = createFirestoreCreditCounter({ db });
@@ -79,6 +81,8 @@ test('settle rembourse la différence dans Firestore', async () => {
     window: 98800,
     week: 998800,
     windowResetsAt: new Date(NOW + WINDOW_MS).toISOString(),
+    trialEndsAt: null,
+    trialExpired: false,
   });
 });
 

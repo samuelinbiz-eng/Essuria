@@ -13,6 +13,12 @@ const RULE_ERRORS = new Set([
 const QUOTA_ERRORS = new Set(['Plafond hebdomadaire atteint']);
 
 function getCreditHttpError(error) {
+  if (error?.code === 'TRIAL_EXPIRED') {
+    return {
+      status: 403,
+      body: { error: error.message, trialEndsAt: error.trialEndsAt ?? null },
+    };
+  }
   if (error?.code === 'WINDOW_QUOTA_EXCEEDED') {
     return {
       status: 429,

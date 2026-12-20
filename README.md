@@ -9,6 +9,7 @@ Essuria centralise l’accès à différentes intelligences artificielles dans u
 - Écrans Accueil et Conversation inspirés de la maquette fournie
 - Interface dédiée PC avec sidebar SaaS de 260 px, nouveau chat, recherche, conversations, formule et profil
 - Bouton de nouvelle conversation en bas de la sidebar
+- Panneau des quotas, de l’essai de 14 jours et des 21 modèles du PDF
 - Conversations locales avec recherche, filtres, renommage, export JSON, archive et suppression
 - Design mobile responsive, fond ivoire et cartes blanches arrondies
 - Menu latéral, sélecteur de modèle et conversation d’exemple
@@ -19,7 +20,7 @@ Essuria centralise l’accès à différentes intelligences artificielles dans u
 
 ## Compteur de crédits
 
-Les règles du PDF sont partagées dans `server/creditRules.js` : quotas de 2,5 h et 7 jours, modèles par formule, recherche web et remboursement des réservations.
+Les règles du PDF sont partagées dans `server/creditRules.js` : quotas de 2,5 h et 7 jours, 4 formules avec 4/9/19/21 modèles, essai gratuit de 14 jours, recherche web et remboursement des réservations.
 
 - `server/creditCounter.js` utilise un stockage en mémoire pour la démonstration.
 - `server/firestoreCreditCounter.js` utilise des transactions Firestore pour la version serveur.
@@ -64,7 +65,7 @@ Pour le fournisseur IA compatible OpenAI, configurez sur Vercel :
 
 - `AI_API_KEY`
 - `AI_BASE_URL` (optionnel, valeur par défaut OpenAI)
-- `AI_MODEL_MAP` : JSON associant les identifiants Essuria aux modèles du fournisseur.
+- `AI_MODEL_MAP` : JSON associant les identifiants Essuria aux modèles du fournisseur ; chaque modèle utilisé doit avoir sa correspondance.
 
 Pour déployer avec la CLI Vercel :
 

@@ -1,10 +1,12 @@
 const {
   WINDOW_MS,
   WEEK_MS,
+  DAY_MS,
   SEARCH_CREDITS,
   MAX_INPUT_TOKENS,
   MODEL_RATE,
   PLANS,
+  createUsage,
   buildReservation,
   buildSettlement,
   getRemaining,
@@ -33,6 +35,7 @@ function settle(reservation, details = {}) {
 }
 
 function remaining(userId, plan, now = Date.now()) {
+  if (!usage.has(userId)) usage.set(userId, createUsage(now));
   return getRemaining({ userId, plan, now, userUsage: usage.get(userId) });
 }
 
@@ -44,6 +47,7 @@ module.exports = {
   MODEL_RATE,
   WINDOW_MS,
   WEEK_MS,
+  DAY_MS,
   SEARCH_CREDITS,
   MAX_INPUT_TOKENS,
 };

@@ -28,12 +28,53 @@ const modelButton = document.querySelector('#modelButton');
 const modelMenu = document.querySelector('#modelMenu');
 const selectedModel = document.querySelector('#selectedModel');
 const selectedModelLogo = document.querySelector('#selectedModelLogo');
-const modelOptions = document.querySelectorAll('.model-option');
+let modelOptions = [];
+const windowCredits = document.querySelector('#windowCredits');
+const weekCredits = document.querySelector('#weekCredits');
+const planEyebrow = document.querySelector('#planEyebrow');
+const planName = document.querySelector('#planName');
+const includedModels = document.querySelector('#includedModels');
+const trialEndsAtElement = document.querySelector('#trialEndsAt');
+const desktopPlanName = document.querySelector('#desktopPlanName');
+const desktopPlanDescription = document.querySelector('#desktopPlanDescription');
 let conversationVersion = 0;
 let isResponding = false;
 let selectedModelId = 'claude-haiku-5-5';
 let attachments = [];
 let recognition = null;
+let currentPlan = 'gratuit';
+
+const PLAN_RANK = Object.freeze({ gratuit: 0, standard: 1, pro: 2, premium: 3 });
+const PLAN_LABELS = Object.freeze({ gratuit: 'Gratuit', standard: 'Standard', pro: 'Pro', premium: 'Premium' });
+const PLAN_QUOTA_LABELS = Object.freeze({
+  gratuit: '20 000 crédits toutes les 2,5 h et 100 000 crédits par semaine.',
+  standard: '100 000 crédits toutes les 2,5 h et 1 000 000 crédits par semaine.',
+  pro: '350 000 crédits toutes les 2,5 h et 3 500 000 crédits par semaine.',
+  premium: '900 000 crédits toutes les 2,5 h et 9 000 000 crédits par semaine.',
+});
+const MODEL_CATALOG = Object.freeze([
+  { id: 'claude-haiku-5-5', label: 'Haiku 5.5', provider: 'Anthropic', logo: 'assets/logos/claude.svg', rate: 1, plan: 'gratuit' },
+  { id: 'gpt-6-luna', label: 'GPT-6 Luna', provider: 'OpenAI', logo: 'assets/logos/openai.svg', rate: 1, plan: 'gratuit' },
+  { id: 'qwen3.8-flash', label: 'Qwen3.8 Flash', provider: 'Alibaba', rate: 1, plan: 'standard' },
+  { id: 'llama-4-scout', label: 'Llama 4 Scout', provider: 'Meta', logo: 'assets/logos/meta.svg', rate: 2, plan: 'gratuit' },
+  { id: 'mistral-small-4', label: 'Mistral Small 4', provider: 'Mistral', logo: 'assets/logos/mistral.svg', rate: 2, plan: 'gratuit' },
+  { id: 'mimo-v2.6-pro', label: 'MiMo V2.6 Pro', provider: 'Xiaomi', rate: 2, plan: 'standard' },
+  { id: 'llama-4-maverick', label: 'Llama 4 Maverick', provider: 'Meta', logo: 'assets/logos/meta.svg', rate: 3, plan: 'pro' },
+  { id: 'deepseek-flash', label: 'DeepSeek V4.1 Flash', provider: 'DeepSeek', rate: 3, plan: 'standard' },
+  { id: 'grok-4-3', label: 'Grok 4.3', provider: 'xAI', logo: 'assets/logos/grok.svg', rate: 6, plan: 'standard' },
+  { id: 'mistral-large-4', label: 'Mistral Large 4', provider: 'Mistral', logo: 'assets/logos/mistral.svg', rate: 9, plan: 'pro' },
+  { id: 'deepseek-v4-pro', label: 'DeepSeek V4 Pro', provider: 'DeepSeek', rate: 9, plan: 'pro' },
+  { id: 'gpt-6.1-terra', label: 'GPT-6.1 Terra', provider: 'OpenAI', logo: 'assets/logos/openai.svg', rate: 10, plan: 'standard' },
+  { id: 'qwen4-max', label: 'Qwen4 Max', provider: 'Alibaba', rate: 10, plan: 'pro' },
+  { id: 'glm-5.2', label: 'GLM 5.2', provider: 'Zhipu', rate: 10, plan: 'pro' },
+  { id: 'grok-4-7', label: 'Grok 4.7', provider: 'xAI', logo: 'assets/logos/grok.svg', rate: 13, plan: 'pro' },
+  { id: 'gemini-3-7-flash', label: 'Gemini 3.7 Flash', provider: 'Google', logo: 'assets/logos/google.svg', rate: 15, plan: 'pro' },
+  { id: 'kimi-k3.1-pro', label: 'Kimi K3.1 Pro', provider: 'Moonshot', rate: 20, plan: 'pro' },
+  { id: 'gpt-6.1-sol', label: 'GPT-6.1 Sol', provider: 'OpenAI', logo: 'assets/logos/openai.svg', rate: 20, plan: 'pro' },
+  { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5', provider: 'Anthropic', logo: 'assets/logos/claude.svg', rate: 30, plan: 'pro' },
+  { id: 'claude-fable-5-2', label: 'Claude Fable 5.2', provider: 'Anthropic', logo: 'assets/logos/claude.svg', rate: 80, plan: 'premium' },
+  { id: 'gpt-6-3-astra', label: 'GPT-6.3 Astra', provider: 'OpenAI', logo: 'assets/logos/openai.svg', rate: 80, plan: 'premium' },
+]);
 
 function setMenu(open) {
   sideMenu.classList.toggle('is-open', open);
@@ -45,6 +86,89 @@ function setMenu(open) {
 function setModelMenu(open) {
   modelMenu.hidden = !open;
   modelButton.setAttribute('aria-expanded', String(open));
+}
+
+function isModelAvailable(model) {
+  return PLAN_RANK[model.plan] <= PLAN_RANK[currentPlan];
+}
+
+function selectModel(option) {
+  if (option.disabled) return;
+  const model = MODEL_CATALOG.find((item) => item.id === option.dataset.modelId);
+  if (!model) return;
+  selectedModel.textContent = model.label;
+  if (model.logo) {
+    selectedModelLogo.src = model.logo;
+    selectedModelLogo.hidden = false;
+  } else {
+    selectedModelLogo.removeAttribute('src');
+    selectedModelLogo.hidden = true;
+  }
+  selectedModelId = model.id;
+  modelOptions.forEach((item) => item.setAttribute('aria-selected', String(item === option)));
+  setModelMenu(false);
+}
+
+function renderModelOptions() {
+  modelOptions = MODEL_CATALOG.map((model) => {
+    const option = document.createElement('button');
+    option.type = 'button';
+    option.className = 'model-option';
+    option.setAttribute('role', 'option');
+    option.dataset.model = model.label;
+    option.dataset.modelId = model.id;
+    const available = isModelAvailable(model);
+    option.disabled = !available;
+    option.setAttribute('aria-disabled', String(!available));
+    option.setAttribute('aria-selected', String(model.id === selectedModelId));
+    const label = document.createElement('span');
+    label.className = 'model-option-label';
+    if (model.logo) {
+      const logo = document.createElement('img');
+      logo.className = 'model-logo';
+      logo.src = model.logo;
+      logo.alt = '';
+      label.append(logo);
+    } else {
+      const mark = document.createElement('span');
+      mark.className = 'model-provider-mark';
+      mark.textContent = model.provider.charAt(0);
+      mark.setAttribute('aria-hidden', 'true');
+      label.append(mark);
+    }
+    const name = document.createElement('span');
+    name.textContent = model.label;
+    label.append(name);
+    const detail = document.createElement('small');
+    detail.textContent = available
+      ? `${model.rate} crédit${model.rate > 1 ? 's' : ''}/token`
+      : PLAN_LABELS[model.plan];
+    option.append(label, detail);
+    option.addEventListener('click', () => selectModel(option));
+    return option;
+  });
+  modelMenu.replaceChildren(...modelOptions);
+}
+
+function renderPlanDetails() {
+  const label = PLAN_LABELS[currentPlan];
+  if (planEyebrow) planEyebrow.textContent = currentPlan === 'gratuit' ? 'Essai gratuit · 14 jours' : `Formule ${label}`;
+  if (planName) planName.textContent = label;
+  if (desktopPlanName) desktopPlanName.textContent = label;
+  if (desktopPlanDescription) {
+    const trialLabel = currentPlan === 'gratuit' ? 'Essai de 14 jours · ' : '';
+    desktopPlanDescription.textContent = `${trialLabel}${PLAN_QUOTA_LABELS[currentPlan]}`;
+  }
+  if (!includedModels) return;
+  includedModels.replaceChildren(...MODEL_CATALOG.filter(isModelAvailable).map((model) => {
+    const item = document.createElement('li');
+    const name = document.createElement('span');
+    name.textContent = model.label;
+    const rate = document.createElement('small');
+    rate.textContent = `${model.rate} crédit${model.rate > 1 ? 's' : ''}/token`;
+    item.append(name, rate);
+    return item;
+  }));
 }
 
 function setView(view) {
@@ -591,6 +715,34 @@ function appendAssistantText(text, prompt = '', attachments = [], model = select
   return article;
 }
 
+function updateQuotaDisplay(remaining) {
+  if (!remaining) return;
+  if (windowCredits) windowCredits.textContent = `${remaining.window.toLocaleString('fr-FR')} crédits`;
+  if (weekCredits) weekCredits.textContent = `${remaining.week.toLocaleString('fr-FR')} crédits`;
+  if (trialEndsAtElement) {
+    if (!remaining.trialEndsAt) {
+      trialEndsAtElement.textContent = 'Non applicable';
+    } else {
+      const date = new Date(remaining.trialEndsAt).toLocaleDateString('fr-FR');
+      trialEndsAtElement.textContent = remaining.trialExpired ? `Terminé le ${date}` : `Jusqu’au ${date}`;
+    }
+  }
+  if (remaining.trialExpired && planEyebrow) planEyebrow.textContent = 'Essai gratuit terminé';
+}
+
+async function loadCreditStatus() {
+  const token = await getAuthToken();
+  if (!token) return;
+  try {
+    const response = await fetch(`/api/credits?plan=${encodeURIComponent(currentPlan)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) return;
+    const data = await response.json().catch(() => null);
+    if (data) updateQuotaDisplay(data);
+  } catch {}
+}
+
 function renderAttachments() {
   attachmentList.replaceChildren();
   attachments.forEach((attachment, index) => {
@@ -691,7 +843,7 @@ async function sendChatMessage(text, currentAttachments, token, version, replace
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      plan: 'gratuit',
+      plan: currentPlan,
       model,
       messages: [{ role: 'user', content: text }],
       attachments: currentAttachments,
@@ -721,6 +873,7 @@ async function sendChatMessage(text, currentAttachments, token, version, replace
     appendAssistantText(data.message, text, currentAttachments, model, conversationId, messageIndex);
   }
   renderConversationLists();
+  updateQuotaDisplay(data.remaining);
 }
 
 async function regenerateAssistantMessage(article) {
@@ -799,6 +952,9 @@ function resetConversation() {
 }
 
 renderConversationLists();
+renderModelOptions();
+renderPlanDetails();
+loadCreditStatus();
 
 menuButton.addEventListener('click', () => setMenu(true));
 closeMenuButton.addEventListener('click', () => setMenu(false));
@@ -826,16 +982,6 @@ fileInput.addEventListener('change', handleFiles);
 modelButton.addEventListener('click', (event) => {
   event.stopPropagation();
   setModelMenu(modelMenu.hidden);
-});
-
-modelOptions.forEach((option) => {
-  option.addEventListener('click', () => {
-    selectedModel.textContent = option.dataset.model;
-    selectedModelLogo.src = option.dataset.logo;
-    selectedModelId = option.dataset.modelId || selectedModelId;
-    modelOptions.forEach((item) => item.setAttribute('aria-selected', String(item === option)));
-    setModelMenu(false);
-  });
 });
 
 chatMessages.addEventListener('click', (event) => {

@@ -29,7 +29,7 @@ function updateAuthUI() {
   authToggle.textContent = mode === 'signin' ? 'Créer un compte' : 'J’ai déjà un compte';
   authPassword.autocomplete = mode === 'signin' ? 'current-password' : 'new-password';
   document.querySelectorAll('[data-auth-label]').forEach((element) => {
-    element.textContent = currentUser?.email || 'Formule gratuite';
+    element.textContent = currentUser?.email || 'Essai gratuit · 14 jours';
   });
 }
 

@@ -1,6 +1,7 @@
 const {
   assertUserId,
   assertNow,
+  createUsage,
   buildReservation,
   buildSettlement,
   getRemaining,
@@ -49,9 +50,16 @@ function createFirestoreCreditCounter({ db, collection = 'usage' }) {
   async function remaining(userId, plan, now = Date.now()) {
     assertUserId(userId);
     assertNow(now);
-    const snapshot = await getDocument(userId).get();
-    const userUsage = snapshot.exists ? snapshot.data() : undefined;
-    return getRemaining({ userId, plan, now, userUsage });
+    return db.runTransaction(async (transaction) => {
+      const reference = getDocument(userId);
+      const snapshot = await transaction.get(reference);
+      if (snapshot.exists) {
+        return getRemaining({ userId, plan, now, userUsage: snapshot.data() });
+      }
+      const userUsage = createUsage(now);
+      transaction.set(reference, userUsage);
+      return getRemaining({ userId, plan, now, userUsage });
+    });
   }
 
   async function checkReservation(args) {

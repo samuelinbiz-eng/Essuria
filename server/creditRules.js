@@ -1,22 +1,69 @@
 const WINDOW_MS = 2.5 * 60 * 60 * 1000;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
 const SEARCH_CREDITS = 25000;
 const MAX_INPUT_TOKENS = 90000;
 const SEARCH_PROVIDERS = new Set(['openai', 'xai']);
 
 const MODEL_RATE = Object.freeze({
   'claude-haiku-5-5': Object.freeze({ rate: 1, provider: 'anthropic' }),
+  'gpt-6-luna': Object.freeze({ rate: 1, provider: 'openai' }),
+  'qwen3.8-flash': Object.freeze({ rate: 1, provider: 'alibaba' }),
   'llama-4-scout': Object.freeze({ rate: 2, provider: 'meta' }),
   'mistral-small-4': Object.freeze({ rate: 2, provider: 'mistral' }),
+  'mimo-v2.6-pro': Object.freeze({ rate: 2, provider: 'xiaomi' }),
   'llama-4-maverick': Object.freeze({ rate: 3, provider: 'meta' }),
+  'deepseek-flash': Object.freeze({ rate: 3, provider: 'deepseek' }),
   'grok-4-3': Object.freeze({ rate: 6, provider: 'xai' }),
   'mistral-large-4': Object.freeze({ rate: 9, provider: 'mistral' }),
+  'deepseek-v4-pro': Object.freeze({ rate: 9, provider: 'deepseek' }),
+  'gpt-6.1-terra': Object.freeze({ rate: 10, provider: 'openai' }),
+  'qwen4-max': Object.freeze({ rate: 10, provider: 'alibaba' }),
+  'glm-5.2': Object.freeze({ rate: 10, provider: 'zhipu' }),
   'grok-4-7': Object.freeze({ rate: 13, provider: 'xai' }),
   'gemini-3-7-flash': Object.freeze({ rate: 15, provider: 'google' }),
+  'kimi-k3.1-pro': Object.freeze({ rate: 20, provider: 'moonshot' }),
+  'gpt-6.1-sol': Object.freeze({ rate: 20, provider: 'openai' }),
   'claude-sonnet-5-5': Object.freeze({ rate: 30, provider: 'anthropic' }),
   'claude-fable-5-2': Object.freeze({ rate: 80, provider: 'anthropic' }),
   'gpt-6-3-astra': Object.freeze({ rate: 80, provider: 'openai' }),
 });
+
+const TIER_GRATUIT = Object.freeze([
+  'claude-haiku-5-5',
+  'gpt-6-luna',
+  'llama-4-scout',
+  'mistral-small-4',
+]);
+
+const TIER_STANDARD = Object.freeze([
+  ...TIER_GRATUIT,
+  'qwen3.8-flash',
+  'mimo-v2.6-pro',
+  'deepseek-flash',
+  'grok-4-3',
+  'gpt-6.1-terra',
+]);
+
+const TIER_PRO = Object.freeze([
+  ...TIER_STANDARD,
+  'llama-4-maverick',
+  'mistral-large-4',
+  'deepseek-v4-pro',
+  'qwen4-max',
+  'glm-5.2',
+  'grok-4-7',
+  'gemini-3-7-flash',
+  'kimi-k3.1-pro',
+  'gpt-6.1-sol',
+  'claude-sonnet-5-5',
+]);
+
+const TIER_PREMIUM = Object.freeze([
+  ...TIER_PRO,
+  'claude-fable-5-2',
+  'gpt-6-3-astra',
+]);
 
 const PLANS = Object.freeze({
   gratuit: Object.freeze({
@@ -24,38 +71,29 @@ const PLANS = Object.freeze({
     weeklyCredits: 100000,
     maxOutput: 1000,
     search: false,
-    models: Object.freeze(['claude-haiku-5-5', 'llama-4-scout', 'mistral-small-4']),
+    trialDays: 14,
+    models: TIER_GRATUIT,
   }),
   standard: Object.freeze({
     windowCredits: 100000,
     weeklyCredits: 1000000,
     maxOutput: 2000,
     search: false,
-    models: Object.freeze(['claude-haiku-5-5', 'llama-4-scout', 'mistral-small-4', 'grok-4-3']),
+    models: TIER_STANDARD,
   }),
   pro: Object.freeze({
     windowCredits: 350000,
     weeklyCredits: 3500000,
     maxOutput: 10000,
     search: true,
-    models: Object.freeze([
-      'claude-haiku-5-5',
-      'llama-4-scout',
-      'mistral-small-4',
-      'llama-4-maverick',
-      'grok-4-3',
-      'mistral-large-4',
-      'grok-4-7',
-      'gemini-3-7-flash',
-      'claude-sonnet-5-5',
-    ]),
+    models: TIER_PRO,
   }),
   premium: Object.freeze({
     windowCredits: 900000,
     weeklyCredits: 9000000,
     maxOutput: 10000,
     search: true,
-    models: Object.freeze(Object.keys(MODEL_RATE)),
+    models: TIER_PREMIUM,
   }),
 });
 
@@ -85,15 +123,27 @@ function getPlan(plan) {
   return selectedPlan;
 }
 
+function createUsage(now) {
+  assertNow(now);
+  return {
+    createdAt: now,
+    windowStart: now,
+    windowUsed: 0,
+    weekStart: now,
+    weekUsed: 0,
+  };
+}
+
 function normalizeUsage(userUsage, now) {
   assertNow(now);
   const usage = {
+    createdAt: userUsage?.createdAt ?? userUsage?.windowStart ?? now,
     windowStart: userUsage?.windowStart ?? now,
     windowUsed: userUsage?.windowUsed ?? 0,
     weekStart: userUsage?.weekStart ?? now,
     weekUsed: userUsage?.weekUsed ?? 0,
   };
-  const values = [usage.windowStart, usage.windowUsed, usage.weekStart, usage.weekUsed];
+  const values = [usage.createdAt, usage.windowStart, usage.windowUsed, usage.weekStart, usage.weekUsed];
   if (!values.every((value) => Number.isFinite(value)) || usage.windowUsed < 0 || usage.weekUsed < 0) {
     throw new Error('Stockage utilisateur invalide');
   }
@@ -131,6 +181,13 @@ function buildReservation({ userId, plan, model, inputTokens, useSearch = false,
   assertNow(now);
   const { cost, rate, selectedPlan } = calculateReservation({ plan, model, inputTokens, useSearch });
   const usage = normalizeUsage(userUsage, now);
+  const trialEndsAt = selectedPlan.trialDays ? usage.createdAt + selectedPlan.trialDays * DAY_MS : null;
+  if (trialEndsAt !== null && now >= trialEndsAt) {
+    const error = new Error('Essai gratuit terminé : choisis une formule payante');
+    error.code = 'TRIAL_EXPIRED';
+    error.trialEndsAt = new Date(trialEndsAt).toISOString();
+    throw error;
+  }
   if (usage.weekUsed + cost > selectedPlan.weeklyCredits) {
     throw new Error('Plafond hebdomadaire atteint');
   }
@@ -183,22 +240,27 @@ function getRemaining({ userId, plan, now = Date.now(), userUsage }) {
   assertNow(now);
   const selectedPlan = getPlan(plan);
   const usage = normalizeUsage(userUsage, now);
+  const trialEndsAt = selectedPlan.trialDays ? usage.createdAt + selectedPlan.trialDays * DAY_MS : null;
   return {
     window: Math.max(0, selectedPlan.windowCredits - usage.windowUsed),
     week: Math.max(0, selectedPlan.weeklyCredits - usage.weekUsed),
     windowResetsAt: new Date(usage.windowStart + WINDOW_MS).toISOString(),
+    trialEndsAt: trialEndsAt === null ? null : new Date(trialEndsAt).toISOString(),
+    trialExpired: trialEndsAt !== null && now >= trialEndsAt,
   };
 }
 
 module.exports = {
   WINDOW_MS,
   WEEK_MS,
+  DAY_MS,
   SEARCH_CREDITS,
   MAX_INPUT_TOKENS,
   MODEL_RATE,
   PLANS,
   assertUserId,
   assertNow,
+  createUsage,
   buildReservation,
   buildSettlement,
   getRemaining,

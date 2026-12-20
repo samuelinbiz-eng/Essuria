@@ -2095,6 +2095,46 @@ textarea {
   margin-top: auto;
 }
 
+.model-menu {
+  width: min(320px, calc(100vw - 32px));
+  max-height: min(420px, 60dvh);
+  overflow-y: auto;
+}
+
+.model-option:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.model-option:disabled:hover {
+  background: transparent;
+  transform: none;
+}
+
+.model-option-label {
+  min-width: 0;
+}
+
+.model-option-label > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.model-provider-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #f1f1f1;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
