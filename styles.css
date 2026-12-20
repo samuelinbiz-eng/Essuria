@@ -116,25 +116,6 @@ textarea:focus-visible {
   stroke-linejoin: round;
 }
 
-.plan-pill {
-  justify-self: center;
-  max-width: 100%;
-  padding: 10px 15px;
-  border: 0;
-  border-radius: 8px;
-  background: #f5f5f3;
-  color: #5f5f5a;
-  font-size: 13.2px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-}
-
-.plan-pill span {
-  margin: 0 5px;
-  color: #8a8a84;
-}
-
 .app-main {
   display: flex;
   flex: 1;
@@ -217,6 +198,8 @@ textarea:focus-visible {
   overscroll-behavior: contain;
   scrollbar-color: #d4d4cf transparent;
   scrollbar-width: thin;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
 }
 
 .message {
@@ -552,6 +535,11 @@ textarea:focus-visible {
   stroke-linejoin: round;
 }
 
+.menu-upgrade .menu-upgrade-star {
+  fill: #000;
+  stroke: none;
+}
+
 .menu-auth-round {
   display: inline-flex;
   flex: 0 0 46px;
@@ -596,11 +584,6 @@ textarea:focus-visible {
 @media (max-width: 360px) {
   .topbar {
     padding-inline: 12px;
-  }
-
-  .plan-pill {
-    padding-inline: 12px;
-    font-size: 12px;
   }
 
   .chat-screen {
@@ -963,11 +946,6 @@ textarea:focus-visible {
 
   .topbar-context {
     display: block;
-  }
-
-  .plan-pill {
-    justify-self: auto;
-    margin-left: auto;
   }
 
   .home-screen {
