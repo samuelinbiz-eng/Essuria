@@ -7,6 +7,7 @@ Essuria centralise l’accès à différentes intelligences artificielles dans u
 ## Prototype d’interface
 
 - Écrans Accueil et Conversation inspirés de la maquette fournie
+- Interface dédiée PC avec barre latérale, suggestions et panneau des quotas/modèles
 - Design mobile responsive, fond ivoire et cartes blanches arrondies
 - Menu latéral, sélecteur de modèle et conversation d’exemple
 - Interface en HTML, CSS et JavaScript natifs

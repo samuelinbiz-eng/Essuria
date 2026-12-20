@@ -8,6 +8,13 @@ const sampleChatButton = document.querySelector('#sampleChatButton');
 const planButton = document.querySelector('#planButton');
 const upgradeButton = document.querySelector('#upgradeButton');
 const accountButton = document.querySelector('#accountButton');
+const desktopHomeButton = document.querySelector('#desktopHomeButton');
+const desktopNewChatButton = document.querySelector('#desktopNewChatButton');
+const desktopSampleButton = document.querySelector('#desktopSampleButton');
+const desktopModelsButton = document.querySelector('#desktopModelsButton');
+const desktopUpgradeButton = document.querySelector('#desktopUpgradeButton');
+const desktopProfileButton = document.querySelector('#desktopProfileButton');
+const suggestionCards = document.querySelectorAll('.suggestion-card');
 const homeScreen = document.querySelector('#homeScreen');
 const chatScreen = document.querySelector('#chatScreen');
 const chatMessages = document.querySelector('#chatMessages');
@@ -61,6 +68,7 @@ function setView(view) {
   const isHome = view === 'home';
   homeScreen.classList.toggle('is-active', isHome);
   chatScreen.classList.toggle('is-active', !isHome);
+  desktopHomeButton.classList.toggle('is-active', isHome);
   homeScreen.setAttribute('aria-hidden', String(!isHome));
   chatScreen.setAttribute('aria-hidden', String(isHome));
   scrollToBottom();
@@ -154,6 +162,19 @@ sampleChatButton.addEventListener('click', () => {
 planButton.addEventListener('click', () => showToast('Les abonnements seront disponibles au lancement des paiements.'));
 upgradeButton.addEventListener('click', () => showToast('Les abonnements seront disponibles au lancement des paiements.'));
 accountButton.addEventListener('click', () => showToast('Mithila · Formule gratuite'));
+desktopHomeButton.addEventListener('click', () => setView('home'));
+desktopNewChatButton.addEventListener('click', resetConversation);
+desktopSampleButton.addEventListener('click', loadSampleConversation);
+desktopModelsButton.addEventListener('click', () => showToast('Les modèles inclus dans votre formule sont affichés dans le panneau de droite.'));
+desktopUpgradeButton.addEventListener('click', () => showToast('Les abonnements seront disponibles au lancement des paiements.'));
+desktopProfileButton.addEventListener('click', () => showToast('Mithila · Formule gratuite'));
+suggestionCards.forEach((card) => {
+  card.addEventListener('click', () => {
+    messageInput.value = card.dataset.prompt;
+    resizeInput();
+    messageInput.focus();
+  });
+});
 addButton.addEventListener('click', () => showToast('L’ajout de fichiers arrive prochainement.'));
 microphoneButton.addEventListener('click', () => showToast('La dictée vocale arrive prochainement.'));
 
