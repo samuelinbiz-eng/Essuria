@@ -7,7 +7,9 @@
     <meta name="description" content="Essuria, votre espace tout-en-un pour utiliser plusieurs intelligences artificielles." />
     <title>Essuria — Toutes vos IA</title>
     <link rel="stylesheet" href="styles.css" />
+    <script src="firebase-config.js"></script>
     <script src="app.js" defer></script>
+    <script type="module" src="auth-client.js"></script>
   </head>
   <body>
     <div class="app-shell">
@@ -42,9 +44,9 @@
           <p>20 000 crédits toutes les 2,5 h et 100 000 crédits par semaine.</p>
           <button class="desktop-upgrade" id="desktopUpgradeButton" type="button">Passer à Standard</button>
         </div>
-        <button class="desktop-profile" id="desktopProfileButton" type="button">
+        <button class="desktop-profile" id="desktopProfileButton" data-auth-open type="button">
           <span class="profile-avatar">M</span>
-          <span><strong>Mithila</strong><small>Formule gratuite</small></span>
+          <span><strong>Mithila</strong><small data-auth-label>Formule gratuite</small></span>
         </button>
       </aside>
 
@@ -55,7 +57,7 @@
           </button>
           <span class="topbar-context">Espace de travail</span>
           <button class="plan-pill" id="planButton" type="button">Gratuit <span>·</span> Upgrade</button>
-          <button class="icon-button" id="accountButton" type="button" aria-label="Ouvrir le profil">
+          <button class="icon-button" id="accountButton" data-auth-open type="button" aria-label="Ouvrir le profil">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.8-4 3.2-6 7-6s6.2 2 7 6" /></svg>
           </button>
         </header>
@@ -86,6 +88,8 @@
           <form class="composer" id="chatForm">
             <label class="sr-only" for="messageInput">Votre message</label>
             <textarea id="messageInput" rows="1" placeholder="Comment puis-je vous aider aujourd’hui ?" autocomplete="off"></textarea>
+            <input id="fileInput" type="file" accept=".txt,.md,.csv,.json,text/*,application/json" multiple hidden>
+            <div class="attachment-list" id="attachmentList" aria-live="polite"></div>
             <div class="composer-actions">
               <button class="icon-button" id="addButton" type="button" aria-label="Ajouter un fichier">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
@@ -96,9 +100,9 @@
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
                 </button>
                 <div class="model-menu" id="modelMenu" role="listbox" aria-label="Choisir un modèle" hidden>
-                  <button class="model-option" type="button" role="option" data-model="Haiku 5.5" aria-selected="true"><span>Haiku 5.5</span><small>Équilibré</small></button>
-                  <button class="model-option" type="button" role="option" data-model="Llama 4 Scout" aria-selected="false"><span>Llama 4 Scout</span><small>Rapide</small></button>
-                  <button class="model-option" type="button" role="option" data-model="Mistral Small 4" aria-selected="false"><span>Mistral Small 4</span><small>Précis</small></button>
+                  <button class="model-option" type="button" role="option" data-model="Haiku 5.5" data-model-id="claude-haiku-5-5" aria-selected="true"><span>Haiku 5.5</span><small>Équilibré</small></button>
+                  <button class="model-option" type="button" role="option" data-model="Llama 4 Scout" data-model-id="llama-4-scout" aria-selected="false"><span>Llama 4 Scout</span><small>Rapide</small></button>
+                  <button class="model-option" type="button" role="option" data-model="Mistral Small 4" data-model-id="mistral-small-4" aria-selected="false"><span>Mistral Small 4</span><small>Précis</small></button>
                 </div>
               </div>
               <button class="icon-button" id="microphoneButton" type="button" aria-label="Dicter un message">
@@ -118,8 +122,8 @@
           <p class="aside-eyebrow">Formule gratuite</p>
           <h2>Vos quotas</h2>
           <dl class="quota-list">
-            <div><dt>Fenêtre de 2,5 h</dt><dd>20 000 crédits</dd></div>
-            <div><dt>Plafond hebdomadaire</dt><dd>100 000 crédits</dd></div>
+            <div><dt>Fenêtre de 2,5 h</dt><dd id="windowCredits">20 000 crédits</dd></div>
+            <div><dt>Plafond hebdomadaire</dt><dd id="weekCredits">100 000 crédits</dd></div>
             <div><dt>Sortie max / message</dt><dd>1 000 tokens</dd></div>
           </dl>
         </section>
@@ -150,10 +154,30 @@
           <button class="menu-item is-current" id="homeButton" type="button"><span>Accueil</span></button>
           <button class="menu-item" id="newChatButton" type="button"><span>Nouvelle conversation</span></button>
           <button class="menu-item" id="sampleChatButton" type="button"><span>Voir un exemple</span></button>
+          <button class="menu-item" id="authButton" data-auth-open type="button"><span>Connexion / Compte</span></button>
           <button class="menu-item" id="upgradeButton" type="button"><span>Passer à Standard</span><small>3 000 FCFA/mois</small></button>
         </nav>
         <div class="menu-footer"><span class="status-dot"></span><span>Prototype d’interface</span></div>
       </aside>
+
+      <dialog class="auth-dialog" id="authDialog">
+        <form class="auth-form" id="authForm">
+          <div class="auth-header">
+            <h2 id="authTitle">Connexion</h2>
+            <button class="icon-button" id="authClose" type="button" aria-label="Fermer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+            </button>
+          </div>
+          <label for="authEmail">E-mail</label>
+          <input id="authEmail" type="email" autocomplete="email" required>
+          <label for="authPassword">Mot de passe</label>
+          <input id="authPassword" type="password" autocomplete="current-password" minlength="6" required>
+          <p class="auth-error" id="authError" role="alert"></p>
+          <button class="auth-submit" id="authSubmit" type="submit">Se connecter</button>
+          <button class="auth-secondary" id="authToggle" type="button">Créer un compte</button>
+          <button class="auth-secondary" id="logoutButton" type="button" hidden>Se déconnecter</button>
+        </form>
+      </dialog>
 
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </div>

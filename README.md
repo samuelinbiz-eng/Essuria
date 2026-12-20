@@ -42,6 +42,8 @@ export GOOGLE_APPLICATION_CREDENTIALS="/chemin/absolu/service-account.json"
 
 Sur Vercel, configurez `FIREBASE_PROJECT_ID` et `FIREBASE_SERVICE_ACCOUNT` avec le JSON du compte de service. Ne committez jamais ce fichier JSON.
 
+Pour l’authentification dans l’interface, copiez `firebase-config.example.js` en `firebase-config.js` et renseignez la configuration web Firebase. Ce fichier est ignoré par Git.
+
 ## Déploiement Vercel
 
 L’interface statique est servie depuis `index.html` et les fonctions serverless sont dans `api/`.
@@ -49,8 +51,13 @@ L’interface statique est servie depuis `index.html` et les fonctions serverles
 - `GET /api/auth` retourne l’utilisateur Firebase authentifié.
 - `GET /api/credits?plan=gratuit` retourne les crédits restants.
 - `POST /api/credits/check` valide une réservation sans la persister.
+- `POST /api/chat` authentifie l’utilisateur, réserve les crédits, appelle le fournisseur IA, puis règle ou rembourse les crédits.
 
-Les appels `reserve` et `settle` resteront dans une future route serveur pour le fournisseur IA.
+Pour le fournisseur IA compatible OpenAI, configurez sur Vercel :
+
+- `AI_API_KEY`
+- `AI_BASE_URL` (optionnel, valeur par défaut OpenAI)
+- `AI_MODEL_MAP` : JSON associant les identifiants Essuria aux modèles du fournisseur.
 
 Pour déployer avec la CLI Vercel :
 
@@ -69,7 +76,7 @@ python3 -m http.server 8080
 
 Ouvrez ensuite `http://localhost:8080`.
 
-La connexion aux modèles d’IA, la dictée vocale, l’ajout de fichiers et les paiements ne sont pas encore implémentés.
+Les paiements ne sont pas implémentés. La dictée vocale dépend du navigateur. Les fichiers joints sont limités aux formats texte (`.txt`, `.md`, `.csv`, `.json`), à 5 fichiers de 100 Ko maximum.
 
 ## Tarification
 

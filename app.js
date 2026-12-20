@@ -7,14 +7,11 @@ const newChatButton = document.querySelector('#newChatButton');
 const sampleChatButton = document.querySelector('#sampleChatButton');
 const planButton = document.querySelector('#planButton');
 const upgradeButton = document.querySelector('#upgradeButton');
-const accountButton = document.querySelector('#accountButton');
 const desktopHomeButton = document.querySelector('#desktopHomeButton');
 const desktopNewChatButton = document.querySelector('#desktopNewChatButton');
 const desktopSampleButton = document.querySelector('#desktopSampleButton');
 const desktopModelsButton = document.querySelector('#desktopModelsButton');
 const desktopUpgradeButton = document.querySelector('#desktopUpgradeButton');
-const desktopProfileButton = document.querySelector('#desktopProfileButton');
-const suggestionCards = document.querySelectorAll('.suggestion-card');
 const homeScreen = document.querySelector('#homeScreen');
 const chatScreen = document.querySelector('#chatScreen');
 const chatMessages = document.querySelector('#chatMessages');
@@ -23,27 +20,24 @@ const messageInput = document.querySelector('#messageInput');
 const sendButton = document.querySelector('#sendButton');
 const addButton = document.querySelector('#addButton');
 const microphoneButton = document.querySelector('#microphoneButton');
+const fileInput = document.querySelector('#fileInput');
+const attachmentList = document.querySelector('#attachmentList');
 const modelPicker = document.querySelector('#modelPicker');
 const modelButton = document.querySelector('#modelButton');
 const modelMenu = document.querySelector('#modelMenu');
 const selectedModel = document.querySelector('#selectedModel');
 const modelOptions = document.querySelectorAll('.model-option');
+const suggestionCards = document.querySelectorAll('.suggestion-card');
+const windowCredits = document.querySelector('#windowCredits');
+const weekCredits = document.querySelector('#weekCredits');
 const toast = document.querySelector('#toast');
 
 let toastTimer;
-let responseTimer;
 let conversationVersion = 0;
 let isResponding = false;
-
-const assistantReply = `
-  <p>Merci pour votre message. Essuria peut vous aider à :</p>
-  <ul>
-    <li>Répondre à vos questions et expliquer des concepts.</li>
-    <li>Rédiger, reformuler et structurer vos textes.</li>
-    <li>Brainstormer des idées et préparer des plans d’action.</li>
-  </ul>
-  <p class="prototype-note">Prototype d’interface : la connexion aux modèles d’IA sera ajoutée prochainement.</p>
-`;
+let selectedModelId = 'claude-haiku-5-5';
+let attachments = [];
+let recognition = null;
 
 function showToast(message) {
   clearTimeout(toastTimer);
@@ -81,7 +75,7 @@ function scrollToBottom() {
 }
 
 function updateSendState() {
-  sendButton.disabled = isResponding || !messageInput.value.trim();
+  sendButton.disabled = isResponding || (!messageInput.value.trim() && attachments.length === 0);
 }
 
 function resizeInput() {
@@ -99,10 +93,13 @@ function appendUserMessage(text) {
   chatMessages.append(article);
 }
 
-function appendAssistantMessage(content) {
+function appendAssistantText(text) {
   const article = document.createElement('article');
+  const paragraph = document.createElement('p');
   article.className = 'message assistant';
-  article.innerHTML = content;
+  paragraph.className = 'assistant-text';
+  paragraph.textContent = text;
+  article.append(paragraph);
   chatMessages.append(article);
 }
 
@@ -120,10 +117,143 @@ function removeTyping() {
   document.querySelector('#typingIndicator')?.remove();
 }
 
+function updateQuotaDisplay(remaining) {
+  if (!remaining) return;
+  if (windowCredits) windowCredits.textContent = `${remaining.window.toLocaleString('fr-FR')} crédits`;
+  if (weekCredits) weekCredits.textContent = `${remaining.week.toLocaleString('fr-FR')} crédits`;
+}
+
+function renderAttachments() {
+  attachmentList.replaceChildren();
+  attachments.forEach((attachment, index) => {
+    const chip = document.createElement('span');
+    chip.className = 'attachment-chip';
+    const label = document.createElement('span');
+    label.textContent = attachment.name;
+    const removeButton = document.createElement('button');
+    removeButton.type = 'button';
+    removeButton.textContent = '×';
+    removeButton.setAttribute('aria-label', `Retirer ${attachment.name}`);
+    removeButton.addEventListener('click', () => {
+      attachments.splice(index, 1);
+      renderAttachments();
+    });
+    chip.append(label, removeButton);
+    attachmentList.append(chip);
+  });
+  updateSendState();
+}
+
+async function handleFiles(event) {
+  const files = Array.from(event.target.files || []);
+  event.target.value = '';
+  const allowedExtensions = ['txt', 'md', 'csv', 'json'];
+  for (const file of files) {
+    if (attachments.length >= 5) {
+      showToast('Vous pouvez joindre 5 fichiers au maximum.');
+      break;
+    }
+    const extension = file.name.split('.').pop().toLowerCase();
+    const isText = file.type.startsWith('text/') || file.type === 'application/json';
+    if (!allowedExtensions.includes(extension) && !isText) {
+      showToast(`Format non pris en charge : ${file.name}`);
+      continue;
+    }
+    if (file.size > 100 * 1024) {
+      showToast(`Fichier trop volumineux : ${file.name}`);
+      continue;
+    }
+    try {
+      const content = await file.text();
+      if (content.length > 50000) {
+        showToast(`Contenu trop long : ${file.name}`);
+        continue;
+      }
+      attachments.push({ name: file.name, type: file.type || 'text/plain', size: file.size, content });
+    } catch {
+      showToast(`Impossible de lire : ${file.name}`);
+    }
+  }
+  renderAttachments();
+}
+
+function toggleVoiceRecognition() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    showToast('La dictée vocale n’est pas disponible dans ce navigateur.');
+    return;
+  }
+  if (recognition) {
+    recognition.stop();
+    return;
+  }
+  try {
+    recognition = new SpeechRecognition();
+    recognition.lang = 'fr-FR';
+    recognition.interimResults = false;
+    recognition.continuous = false;
+    recognition.onstart = () => {
+      microphoneButton.classList.add('is-listening');
+      showToast('Dictée en cours…');
+    };
+    recognition.onresult = (event) => {
+      const transcript = Array.from(event.results).map((result) => result[0].transcript).join(' ');
+      messageInput.value = `${messageInput.value}${messageInput.value ? ' ' : ''}${transcript}`;
+      resizeInput();
+    };
+    recognition.onerror = () => showToast('La dictée vocale a échoué.');
+    recognition.onend = () => {
+      recognition = null;
+      microphoneButton.classList.remove('is-listening');
+    };
+    recognition.start();
+  } catch {
+    recognition = null;
+    showToast('Impossible de démarrer la dictée vocale.');
+  }
+}
+
+async function getAuthToken() {
+  try {
+    return await window.essuriaAuth?.getIdToken();
+  } catch {
+    return null;
+  }
+}
+
+async function sendChatMessage(text, currentAttachments, token, version) {
+  const response = await fetch('/api/chat', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      plan: 'gratuit',
+      model: selectedModelId,
+      messages: [{ role: 'user', content: text }],
+      attachments: currentAttachments,
+      useSearch: false,
+    }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(data.error || 'Erreur du service IA');
+    error.resetAt = data.resetAt;
+    throw error;
+  }
+  if (version !== conversationVersion) return;
+  appendAssistantText(data.message);
+  updateQuotaDisplay(data.remaining);
+}
+
 function resetConversation() {
   conversationVersion += 1;
-  clearTimeout(responseTimer);
   isResponding = false;
+  removeTyping();
+  if (recognition) recognition.stop();
+  attachments = [];
+  renderAttachments();
   chatMessages.replaceChildren();
   messageInput.value = '';
   setView('home');
@@ -132,8 +262,8 @@ function resetConversation() {
 
 function loadSampleConversation() {
   conversationVersion += 1;
-  clearTimeout(responseTimer);
   isResponding = false;
+  removeTyping();
   chatMessages.innerHTML = `
     <article class="message user"><p>Je lance une application de productivité. Peux-tu me proposer une campagne marketing ?</p></article>
     <article class="message assistant"><p>Voici une première piste :</p><ul><li>Cibler les travailleurs à distance.</li><li>Mettre en avant un gain de temps concret.</li><li>Partager des conseils courts sur LinkedIn et Instagram.</li></ul></article>
@@ -161,13 +291,11 @@ sampleChatButton.addEventListener('click', () => {
 });
 planButton.addEventListener('click', () => showToast('Les abonnements seront disponibles au lancement des paiements.'));
 upgradeButton.addEventListener('click', () => showToast('Les abonnements seront disponibles au lancement des paiements.'));
-accountButton.addEventListener('click', () => showToast('Mithila · Formule gratuite'));
 desktopHomeButton.addEventListener('click', () => setView('home'));
 desktopNewChatButton.addEventListener('click', resetConversation);
 desktopSampleButton.addEventListener('click', loadSampleConversation);
 desktopModelsButton.addEventListener('click', () => showToast('Les modèles inclus dans votre formule sont affichés dans le panneau de droite.'));
 desktopUpgradeButton.addEventListener('click', () => showToast('Les abonnements seront disponibles au lancement des paiements.'));
-desktopProfileButton.addEventListener('click', () => showToast('Mithila · Formule gratuite'));
 suggestionCards.forEach((card) => {
   card.addEventListener('click', () => {
     messageInput.value = card.dataset.prompt;
@@ -175,8 +303,9 @@ suggestionCards.forEach((card) => {
     messageInput.focus();
   });
 });
-addButton.addEventListener('click', () => showToast('L’ajout de fichiers arrive prochainement.'));
-microphoneButton.addEventListener('click', () => showToast('La dictée vocale arrive prochainement.'));
+addButton.addEventListener('click', () => fileInput.click());
+microphoneButton.addEventListener('click', toggleVoiceRecognition);
+fileInput.addEventListener('change', handleFiles);
 
 modelButton.addEventListener('click', (event) => {
   event.stopPropagation();
@@ -186,6 +315,7 @@ modelButton.addEventListener('click', (event) => {
 modelOptions.forEach((option) => {
   option.addEventListener('click', () => {
     selectedModel.textContent = option.dataset.model;
+    selectedModelId = option.dataset.modelId || selectedModelId;
     modelOptions.forEach((item) => item.setAttribute('aria-selected', String(item === option)));
     setModelMenu(false);
     showToast(`${option.dataset.model} sélectionné`);
@@ -211,27 +341,41 @@ messageInput.addEventListener('keydown', (event) => {
   }
 });
 
-chatForm.addEventListener('submit', (event) => {
+chatForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (isResponding) return;
   const text = messageInput.value.trim();
-  if (!text) return;
-
+  const currentAttachments = [...attachments];
+  if (!text && currentAttachments.length === 0) return;
+  const token = await getAuthToken();
+  if (!token) {
+    window.essuriaAuth?.open();
+    showToast('Connectez-vous pour utiliser le chat IA.');
+    return;
+  }
   setView('chat');
-  appendUserMessage(text);
+  appendUserMessage(text || currentAttachments.map((attachment) => attachment.name).join(', '));
   messageInput.value = '';
+  attachments = [];
+  renderAttachments();
   resizeInput();
   isResponding = true;
   updateSendState();
-  const version = conversationVersion;
   showTyping();
-
-  responseTimer = setTimeout(() => {
-    if (version !== conversationVersion) return;
-    removeTyping();
-    appendAssistantMessage(assistantReply);
-    isResponding = false;
-    updateSendState();
-    scrollToBottom();
-  }, 700);
+  const version = conversationVersion;
+  try {
+    await sendChatMessage(text, currentAttachments, token, version);
+  } catch (error) {
+    if (version === conversationVersion) {
+      appendAssistantText(`Erreur : ${error.message}`);
+      if (error.resetAt) showToast(`Quota épuisé, renouvellement à ${error.resetAt}`);
+    }
+  } finally {
+    if (version === conversationVersion) {
+      removeTyping();
+      isResponding = false;
+      updateSendState();
+      scrollToBottom();
+    }
+  }
 });
