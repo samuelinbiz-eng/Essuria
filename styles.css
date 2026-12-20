@@ -417,14 +417,6 @@ textarea:focus-visible {
   transform: scale(0.92);
 }
 
-.composer-note {
-  margin: 10px 8px 0;
-  color: #8a8a84;
-  font-size: 12px;
-  line-height: 1.4;
-  text-align: center;
-}
-
 .scrim {
   position: absolute;
   z-index: 20;
@@ -968,8 +960,7 @@ textarea:focus-visible {
     padding: 16px 32px 20px;
   }
 
-  .composer,
-  .composer-note {
+  .composer {
     width: 100%;
     max-width: 800px;
     margin-right: auto;
