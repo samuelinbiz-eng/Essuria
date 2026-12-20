@@ -19,77 +19,27 @@
       <aside class="desktop-sidebar" aria-label="Navigation Essuria">
         <div class="desktop-brand" aria-label="Essuria">
           <span class="desktop-brand-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c2.8 14.2 11.8 23.2 26 26-14.2 2.8-23.2 11.8-26 26C29.2 43.8 20.2 34.8 6 32 20.2 29.2 29.2 20.2 32 6Z" fill="currentColor" /></svg></span>
+          <span class="desktop-brand-name">essuria</span>
         </div>
-        <button class="desktop-new-chat" id="desktopNewChatButton" type="button"><svg
-  class="lucide lucide-plus"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="1.5"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="M5 12h14" />
-  <path d="M12 5v14" />
-</svg><span>New Chat</span></button>
+        <div class="sidebar-tabs" role="tablist" aria-label="Navigation principale">
+          <button class="sidebar-tab is-active" id="desktopChatTab" type="button" role="tab" aria-selected="true"><svg class="lucide lucide-message-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg><span>Chat</span></button>
+          <button class="sidebar-tab" id="desktopSampleTab" type="button" role="tab" aria-selected="false"><svg class="lucide lucide-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></svg><span>Exemple</span></button>
+        </div>
+        <button class="desktop-new-chat" id="desktopNewChatButton" type="button"><svg class="lucide lucide-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg><span>New Chat</span></button>
         <label class="sidebar-search">
-          <svg
-  class="lucide lucide-search"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="1.5"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="m21 21-4.34-4.34" />
-  <circle cx="11" cy="11" r="8" />
-</svg>
+          <svg class="lucide lucide-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg>
           <input id="sidebarSearch" type="search" placeholder="Search" aria-label="Rechercher">
         </label>
         <div class="sidebar-history-header">Conversations</div>
         <div class="sidebar-history" id="sidebarHistory">
-          <button class="history-item" id="desktopSampleButton" type="button"><svg
-  class="lucide lucide-message-circle"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="1.5"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />
-</svg><span>Exemple de conversation</span></button>
+          <button class="history-item" id="desktopSampleButton" type="button"><svg class="lucide lucide-message-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg><span>Exemple de conversation</span></button>
           <p class="history-empty">Vos conversations apparaîtront ici.</p>
         </div>
         <div class="desktop-plan-card">
           <span class="plan-label">Formule actuelle</span>
           <strong>Gratuit</strong>
           <p>20 000 crédits toutes les 2,5 h et 100 000 crédits par semaine.</p>
-          <button class="desktop-upgrade" id="desktopUpgradeButton" type="button"><svg
-  class="lucide lucide-arrow-up-right"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="1.5"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="M7 7h10v10" />
-  <path d="M7 17 17 7" />
-</svg><span>Passer à Standard</span></button>
+          <button class="desktop-upgrade" id="desktopUpgradeButton" type="button"><svg class="lucide lucide-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg><span>Passer à Standard</span></button>
         </div>
         <button class="desktop-profile" id="desktopProfileButton" data-auth-open type="button">
           <span class="profile-avatar">M</span>
@@ -432,7 +382,10 @@
       <dialog class="auth-dialog" id="authDialog">
         <form class="auth-form" id="authForm">
           <div class="auth-header">
-            <h2 id="authTitle">Connexion</h2>
+            <div class="auth-brand" aria-label="Essuria">
+              <span class="auth-brand-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c2.8 14.2 11.8 23.2 26 26-14.2 2.8-23.2 11.8-26 26C29.2 43.8 20.2 34.8 6 32 20.2 29.2 29.2 20.2 32 6Z" fill="currentColor" /></svg></span>
+              <span class="auth-brand-name">essuria</span>
+            </div>
             <button class="icon-button" id="authClose" type="button" aria-label="Fermer"><svg
   class="lucide lucide-x"
   xmlns="http://www.w3.org/2000/svg"
@@ -451,10 +404,15 @@
 
             </button>
           </div>
+          <div class="auth-intro">
+            <h2 id="authTitle">Connexion</h2>
+            <p>Accède à ton espace Essuria.</p>
+          </div>
           <label for="authEmail">E-mail</label>
-          <input id="authEmail" type="email" autocomplete="email" required>
+          <input id="authEmail" type="email" autocomplete="email" placeholder="vous@exemple.com" required>
           <label for="authPassword">Mot de passe</label>
-          <input id="authPassword" type="password" autocomplete="current-password" minlength="6" required>
+          <input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="6 caractères minimum" required>
+          <p class="auth-profile-email" data-auth-label></p>
           <button class="auth-submit" id="authSubmit" type="submit">Se connecter</button>
           <button class="auth-secondary" id="authToggle" type="button">Créer un compte</button>
           <button class="auth-secondary" id="logoutButton" type="button" hidden>Se déconnecter</button>

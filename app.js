@@ -7,6 +7,8 @@ const newChatButton = document.querySelector('#newChatButton');
 const sampleChatButton = document.querySelector('#sampleChatButton');
 const desktopNewChatButton = document.querySelector('#desktopNewChatButton');
 const desktopSampleButton = document.querySelector('#desktopSampleButton');
+const desktopChatTab = document.querySelector('#desktopChatTab');
+const desktopSampleTab = document.querySelector('#desktopSampleTab');
 const sidebarSearch = document.querySelector('#sidebarSearch');
 const homeScreen = document.querySelector('#homeScreen');
 const chatScreen = document.querySelector('#chatScreen');
@@ -57,6 +59,14 @@ function setView(view) {
 function scrollToBottom() {
   requestAnimationFrame(() => {
     chatMessages.scrollTop = chatMessages.scrollHeight;
+  });
+}
+
+function setDesktopTab(activeTab) {
+  [desktopChatTab, desktopSampleTab].forEach((tab) => {
+    const isActive = tab === activeTab;
+    tab.classList.toggle('is-active', isActive);
+    tab.setAttribute('aria-selected', String(isActive));
   });
 }
 
@@ -219,6 +229,7 @@ function resetConversation() {
   chatMessages.replaceChildren();
   messageInput.value = '';
   setView('home');
+  setDesktopTab(desktopChatTab);
   resizeInput();
 }
 
@@ -232,6 +243,7 @@ function loadSampleConversation() {
     <article class="message assistant"><p>Commencez par LinkedIn pour une audience professionnelle, Instagram pour des conseils rapides et YouTube Shorts pour des tutoriels.</p></article>
   `;
   setView('chat');
+  setDesktopTab(desktopSampleTab);
   scrollToBottom();
 }
 
@@ -241,6 +253,7 @@ scrim.addEventListener('click', () => setMenu(false));
 homeButton.addEventListener('click', () => {
   setMenu(false);
   setView('home');
+  setDesktopTab(desktopChatTab);
 });
 newChatButton.addEventListener('click', () => {
   setMenu(false);
@@ -252,6 +265,11 @@ sampleChatButton.addEventListener('click', () => {
 });
 desktopNewChatButton.addEventListener('click', resetConversation);
 desktopSampleButton.addEventListener('click', loadSampleConversation);
+desktopChatTab.addEventListener('click', () => {
+  setView('home');
+  setDesktopTab(desktopChatTab);
+});
+desktopSampleTab.addEventListener('click', loadSampleConversation);
 sidebarSearch.addEventListener('input', () => {
   const query = sidebarSearch.value.trim().toLowerCase();
   const items = document.querySelectorAll('.history-item');

@@ -989,7 +989,7 @@ textarea:focus-visible {
 }
 
 .auth-dialog {
-  width: min(92vw, 420px);
+  width: min(92vw, 440px);
   max-height: 90dvh;
   padding: 0;
   overflow-y: auto;
@@ -1001,43 +1001,89 @@ textarea:focus-visible {
 }
 
 .auth-dialog::backdrop {
-  background: rgba(24, 23, 20, 0.35);
+  background: rgba(24, 23, 20, 0.42);
 }
 
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 24px;
+  gap: 14px;
+  padding: 28px;
 }
 
 .auth-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 
-.auth-header h2 {
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #111827;
+}
+
+.auth-brand-mark {
+  width: 24px;
+  height: 24px;
+}
+
+.auth-brand-mark svg {
+  width: 100%;
+  height: 100%;
+}
+
+.auth-brand-name {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.auth-header .icon-button {
+  width: 36px;
+  height: 36px;
+  background: #f5f5f3;
+}
+
+.auth-intro {
+  margin: 8px 0 10px;
+}
+
+.auth-intro h2 {
   margin: 0;
-  font-family: var(--serif);
-  font-size: 33.6px;
-  font-weight: 400;
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.auth-intro p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .auth-form label {
-  font-size: 14.4px;
+  font-size: 14px;
   font-weight: 600;
 }
 
 .auth-form input {
   width: 100%;
-  padding: 12px;
+  padding: 13px 14px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: #fafafa;
   color: var(--text);
   font: inherit;
+  font-size: 15px;
+}
+
+.auth-form input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .auth-form.is-profile label,
@@ -1047,10 +1093,25 @@ textarea:focus-visible {
   display: none;
 }
 
+.auth-profile-email {
+  display: none;
+}
+
+.auth-form.is-profile .auth-profile-email {
+  display: block;
+  margin: 12px 0;
+  padding: 14px;
+  border-radius: 8px;
+  background: #f5f5f3;
+  color: var(--text);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
 .auth-submit,
 .auth-secondary {
   width: 100%;
-  padding: 12px;
+  padding: 13px 14px;
   border: 0;
   border-radius: 8px;
   font-weight: 600;
@@ -1061,13 +1122,24 @@ textarea:focus-visible {
   color: #fff;
 }
 
+.auth-submit:hover {
+  background: #000;
+}
+
 .auth-secondary {
-  background: var(--surface-muted);
+  padding: 8px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.auth-secondary:hover {
+  background: #f5f5f3;
   color: var(--text);
 }
 
 #logoutButton {
   background: #f5f5f3;
+  color: var(--text);
 }
 
 .attachment-list {
@@ -1258,25 +1330,37 @@ textarea:focus-visible {
   position: sticky;
   top: 0;
   height: 100dvh;
+  gap: 18px;
+  padding: 24px 18px 18px;
   background: #ffffff;
   color: #374151;
 }
 
 .desktop-brand {
   color: #111827;
+  font-size: 22px;
+}
+
+.desktop-brand-name {
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .sidebar-tabs {
   display: flex;
-  flex-wrap: wrap;
   gap: 6px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #f5f5f3;
 }
 
 .sidebar-tab {
   display: inline-flex;
+  flex: 1;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 8px 10px;
+  padding: 9px 10px;
   border: 0;
   border-radius: 10px;
   background: transparent;
@@ -1286,13 +1370,40 @@ textarea:focus-visible {
 }
 
 .sidebar-tab.is-active {
-  background: #F1F1F1;
+  background: #ffffff;
   color: #1f2937;
 }
 
-.sidebar-tab svg,
-.sidebar-menu-item svg,
-.workspace-item svg {
+.sidebar-tab svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.desktop-new-chat {
+  border-radius: 10px;
+  background: #f1f1f1;
+  color: #1f2937;
+}
+
+.desktop-new-chat:hover {
+  background: #e5e7eb;
+}
+
+.sidebar-search {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.sidebar-search svg,
+.history-item svg,
+.desktop-upgrade svg {
   width: 20px;
   height: 20px;
   flex: 0 0 auto;
@@ -1303,90 +1414,71 @@ textarea:focus-visible {
   stroke-linejoin: round;
 }
 
-.sidebar-search {
-  border-color: #E5E7EB;
-  background: #ffffff;
-}
-
 .sidebar-search input {
   color: #374151;
 }
 
-.desktop-new-chat {
-  border-radius: 10px;
-  background: #F1F1F1;
-  color: #1f2937;
-}
-
-.desktop-new-chat:hover {
-  background: #E5E7EB;
-}
-
-.sidebar-menu {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.sidebar-menu-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 12px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: #374151;
-  font-size: 14px;
-  text-align: left;
-}
-
-.sidebar-menu-item:hover,
-.workspace-item:hover {
-  background: #F7F7F7;
-}
-
-.workspace-title {
-  margin: 8px 8px 0;
+.sidebar-history-header {
+  padding: 0 8px;
   color: #6b7280;
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
 }
 
-.workspace-list {
+.sidebar-history {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-height: 0;
+  overflow-y: auto;
 }
 
-.workspace-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 10px 12px;
-  border: 0;
+.history-item {
   border-radius: 8px;
-  background: transparent;
   color: #374151;
-  font-size: 14px;
-  text-align: left;
 }
 
-.workspace-empty {
+.history-item:hover {
+  background: #f7f7f7;
+}
+
+.history-empty {
   margin: 8px 12px;
   color: #6b7280;
   font-size: 13px;
 }
 
+.desktop-upgrade {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
 .desktop-plan-card {
-  border-color: #E5E7EB;
-  background: #FAFAFA;
+  border-color: #e5e7eb;
+  background: #fafafa;
 }
 
 .desktop-profile {
   color: #374151;
+}
+
+button,
+.app-shell,
+.topbar,
+.composer,
+.model-menu,
+.suggestion-card,
+.desktop-sidebar,
+.desktop-profile,
+.desktop-plan-card,
+.desktop-aside,
+.aside-card,
+.auth-dialog,
+.sidebar-search,
+.quota-list div {
+  border-width: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
