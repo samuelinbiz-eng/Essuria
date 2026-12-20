@@ -51,9 +51,18 @@
           <p>20 000 crédits toutes les 2,5 h et 100 000 crédits par semaine.</p>
           <button class="desktop-upgrade" id="desktopUpgradeButton" type="button"><svg class="lucide lucide-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg><span>Passer à Standard</span></button>
         </div>
-        <div class="sidebar-quota" aria-label="Quota restant">
-          <span>Quota restant</span>
-          <strong id="sidebarWeekCredits">100 000 crédits / semaine</strong>
+        <div class="sidebar-quota" aria-label="Usage hebdomadaire">
+          <div class="sidebar-quota-header">
+            <span>Usage cette semaine</span>
+            <strong id="sidebarWeekCredits">100 000 crédits restants</strong>
+          </div>
+          <div class="sidebar-quota-track" data-quota-track role="progressbar" aria-label="Crédits utilisés cette semaine" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span data-quota-progress></span>
+          </div>
+          <div class="sidebar-quota-footer">
+            <span data-quota-used>0 utilisés</span>
+            <span>100 000 max</span>
+          </div>
         </div>
         <button class="desktop-profile" id="desktopProfileButton" data-auth-open type="button">
           <span class="profile-avatar">M</span>
@@ -303,9 +312,18 @@
           <div id="mobileConversationList" class="mobile-conversation-list"></div>
           <p class="history-empty" id="mobileConversationEmpty">Vos conversations apparaîtront ici.</p>
         </nav>
-        <div class="sidebar-quota menu-quota" aria-label="Quota restant">
-          <span>Quota restant</span>
-          <strong id="mobileSidebarWeekCredits">100 000 crédits / semaine</strong>
+        <div class="sidebar-quota menu-quota" aria-label="Usage hebdomadaire">
+          <div class="sidebar-quota-header">
+            <span>Usage cette semaine</span>
+            <strong id="mobileSidebarWeekCredits">100 000 crédits restants</strong>
+          </div>
+          <div class="sidebar-quota-track" data-quota-track role="progressbar" aria-label="Crédits utilisés cette semaine" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span data-quota-progress></span>
+          </div>
+          <div class="sidebar-quota-footer">
+            <span data-quota-used>0 utilisés</span>
+            <span>100 000 max</span>
+          </div>
         </div>
         <div class="menu-footer">
           <button class="menu-upgrade" id="upgradeButton" type="button"><svg class="menu-upgrade-star" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c2.8 14.2 11.8 23.2 26 26-14.2 2.8-23.2 11.8-26 26C29.2 43.8 20.2 34.8 6 32 20.2 29.2 29.2 20.2 32 6Z" fill="currentColor" /></svg><span>Passer à Standard</span></button>

@@ -33,6 +33,7 @@ const windowCredits = document.querySelector('#windowCredits');
 const weekCredits = document.querySelector('#weekCredits');
 const sidebarWeekCredits = document.querySelector('#sidebarWeekCredits');
 const mobileSidebarWeekCredits = document.querySelector('#mobileSidebarWeekCredits');
+const WEEKLY_CREDIT_LIMIT = 100000;
 let conversationVersion = 0;
 let isResponding = false;
 let selectedModelId = 'claude-haiku-5-5';
@@ -599,9 +600,21 @@ function updateQuotaDisplay(remaining) {
   if (!remaining) return;
   if (windowCredits) windowCredits.textContent = `${remaining.window.toLocaleString('fr-FR')} crédits`;
   if (weekCredits) weekCredits.textContent = `${remaining.week.toLocaleString('fr-FR')} crédits`;
-  const sidebarQuota = `${remaining.week.toLocaleString('fr-FR')} crédits / semaine`;
+  const sidebarQuota = `${remaining.week.toLocaleString('fr-FR')} crédits restants`;
   if (sidebarWeekCredits) sidebarWeekCredits.textContent = sidebarQuota;
   if (mobileSidebarWeekCredits) mobileSidebarWeekCredits.textContent = sidebarQuota;
+  const used = Math.min(WEEKLY_CREDIT_LIMIT, Math.max(0, WEEKLY_CREDIT_LIMIT - remaining.week));
+  const percentage = (used / WEEKLY_CREDIT_LIMIT) * 100;
+  document.querySelectorAll('[data-quota-track]').forEach((track) => {
+    track.setAttribute('aria-valuenow', String(Math.round(percentage)));
+    track.setAttribute('aria-valuetext', `${used.toLocaleString('fr-FR')} crédits utilisés sur ${WEEKLY_CREDIT_LIMIT.toLocaleString('fr-FR')}`);
+  });
+  document.querySelectorAll('[data-quota-progress]').forEach((progress) => {
+    progress.style.width = `${percentage}%`;
+  });
+  document.querySelectorAll('[data-quota-used]').forEach((label) => {
+    label.textContent = `${used.toLocaleString('fr-FR')} utilisés`;
+  });
 }
 
 function renderAttachments() {
