@@ -4,12 +4,14 @@ const sideMenu = document.querySelector('#sideMenu');
 const scrim = document.querySelector('#scrim');
 const conversationSearch = document.querySelector('#conversationSearch');
 const newChatButton = document.querySelector('#newChatButton');
-const sampleChatButton = document.querySelector('#sampleChatButton');
 const desktopNewChatButton = document.querySelector('#desktopNewChatButton');
-const desktopSampleButton = document.querySelector('#desktopSampleButton');
 const desktopChatTab = document.querySelector('#desktopChatTab');
 const desktopSampleTab = document.querySelector('#desktopSampleTab');
 const sidebarSearch = document.querySelector('#sidebarSearch');
+const desktopConversationList = document.querySelector('#desktopConversationList');
+const mobileConversationList = document.querySelector('#mobileConversationList');
+const desktopConversationEmpty = document.querySelector('#desktopConversationEmpty');
+const mobileConversationEmpty = document.querySelector('#mobileConversationEmpty');
 const homeScreen = document.querySelector('#homeScreen');
 const greeting = document.querySelector('#greeting');
 const chatScreen = document.querySelector('#chatScreen');
@@ -165,6 +167,231 @@ function updateGreeting(forceNew = false) {
 updateGreeting(true);
 setInterval(() => updateGreeting(), 60000);
 
+const CONVERSATIONS_STORAGE_KEY = 'essuria.conversations.v1';
+let activeConversationId = null;
+let conversationFilter = 'all';
+let conversations = loadConversations();
+
+function createId() {
+  return globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function createConversation(title = 'Nouvelle conversation') {
+  const now = new Date().toISOString();
+  return {
+    id: createId(),
+    title,
+    archived: false,
+    sample: false,
+    createdAt: now,
+    updatedAt: now,
+    messages: [],
+  };
+}
+
+function createSampleConversation() {
+  const conversation = createConversation('Exemple de conversation');
+  conversation.sample = true;
+  conversation.messages = [
+    { role: 'user', content: 'Je lance une application de productivité. Peux-tu me proposer une campagne marketing ?', attachments: [] },
+    { role: 'assistant', content: 'Voici une première piste : cibler les travailleurs à distance, mettre en avant un gain de temps concret et partager des conseils courts sur LinkedIn et Instagram.', model: 'claude-haiku-5-5' },
+    { role: 'user', content: 'Quels canaux privilégier ?', attachments: [] },
+    { role: 'assistant', content: 'Commencez par LinkedIn pour une audience professionnelle, Instagram pour des conseils rapides et YouTube Shorts pour des tutoriels.', model: 'claude-haiku-5-5' },
+  ];
+  return conversation;
+}
+
+function loadConversations() {
+  try {
+    const stored = localStorage.getItem(CONVERSATIONS_STORAGE_KEY);
+    if (stored !== null) {
+      const parsed = JSON.parse(stored);
+      if (Array.isArray(parsed)) {
+        return parsed.filter((conversation) => conversation && typeof conversation.id === 'string' && Array.isArray(conversation.messages));
+      }
+    }
+  } catch {}
+  return [createSampleConversation()];
+}
+
+function saveConversations() {
+  try {
+    localStorage.setItem(CONVERSATIONS_STORAGE_KEY, JSON.stringify(conversations));
+  } catch {}
+}
+
+function getConversation(id) {
+  return conversations.find((conversation) => conversation.id === id);
+}
+
+function touchConversation(conversation) {
+  conversation.updatedAt = new Date().toISOString();
+}
+
+function createConversationOpenButton(conversation, mobile) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = `${mobile ? 'menu-item' : 'history-item'} conversation-open${activeConversationId === conversation.id ? ' is-current' : ''}`;
+  button.dataset.conversation = conversation.id;
+  const icon = document.createElement('span');
+  icon.className = 'conversation-open-icon';
+  icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg>';
+  const title = document.createElement('span');
+  title.className = 'conversation-title';
+  title.textContent = conversation.title;
+  button.append(icon, title);
+  button.addEventListener('click', () => openConversation(conversation.id));
+  return button;
+}
+
+function startConversationRename(item, conversation) {
+  if (item.querySelector('.conversation-rename')) return;
+  const openButton = item.querySelector('.conversation-open');
+  const actions = item.querySelector('.conversation-actions');
+  const input = document.createElement('input');
+  input.className = 'conversation-rename';
+  input.value = conversation.title;
+  const saveButton = createIconButton('Enregistrer le nom', 'save', () => {
+    const value = input.value.trim();
+    if (!value) return;
+    conversation.title = value;
+    touchConversation(conversation);
+    saveConversations();
+    renderConversationLists();
+  }, 'conversation-action');
+  const cancelButton = createIconButton('Annuler le renommage', 'close', () => renderConversationLists(), 'conversation-action');
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      saveButton.click();
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      cancelButton.click();
+    }
+  });
+  openButton.replaceWith(input);
+  actions.replaceChildren(saveButton, cancelButton);
+  input.focus();
+}
+
+function exportConversation(conversation) {
+  const data = {
+    title: conversation.title,
+    createdAt: conversation.createdAt,
+    updatedAt: conversation.updatedAt,
+    messages: conversation.messages,
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${conversation.title.replace(/[^a-z0-9_-]/gi, '-') || 'conversation'}.json`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+function deleteConversation(id) {
+  conversations = conversations.filter((conversation) => conversation.id !== id);
+  if (activeConversationId === id) resetConversation();
+  saveConversations();
+  renderConversationLists();
+}
+
+function toggleConversationArchive(id) {
+  const conversation = getConversation(id);
+  if (!conversation) return;
+  conversation.archived = !conversation.archived;
+  touchConversation(conversation);
+  saveConversations();
+  renderConversationLists();
+}
+
+function createConversationItem(conversation, mobile) {
+  const item = document.createElement('div');
+  item.className = 'conversation-item';
+  const openButton = createConversationOpenButton(conversation, mobile);
+  const actions = document.createElement('div');
+  actions.className = 'conversation-actions';
+  const renameButton = createIconButton('Renommer la conversation', 'edit', () => startConversationRename(item, conversation), 'conversation-action');
+  const exportButton = createIconButton('Exporter la conversation', 'export', () => exportConversation(conversation), 'conversation-action');
+  const archiveButton = createIconButton(conversation.archived ? 'Désarchiver la conversation' : 'Archiver la conversation', 'archive', () => toggleConversationArchive(conversation.id), 'conversation-action');
+  const deleteButton = createIconButton('Supprimer la conversation', 'delete', () => deleteConversation(conversation.id), 'conversation-action');
+  actions.append(renameButton, exportButton, archiveButton, deleteButton);
+  item.append(openButton, actions);
+  return item;
+}
+
+function renderConversationList(container, empty, query) {
+  const normalizedQuery = query.trim().toLowerCase();
+  const visibleConversations = conversations.filter((conversation) => {
+    const matchesFilter = conversationFilter === 'all'
+      || (conversationFilter === 'archived' ? conversation.archived : !conversation.archived);
+    const matchesQuery = !normalizedQuery
+      || conversation.title.toLowerCase().includes(normalizedQuery)
+      || conversation.messages.some((message) => message.content.toLowerCase().includes(normalizedQuery));
+    return matchesFilter && matchesQuery;
+  });
+  container.replaceChildren(...visibleConversations.map((conversation) => createConversationItem(conversation, container === mobileConversationList)));
+  empty.hidden = visibleConversations.length > 0;
+  empty.textContent = visibleConversations.length > 0
+    ? ''
+    : normalizedQuery || conversationFilter !== 'all' ? 'Aucune conversation.' : 'Vos conversations apparaîtront ici.';
+}
+
+function renderConversationLists() {
+  renderConversationList(desktopConversationList, desktopConversationEmpty, sidebarSearch.value);
+  renderConversationList(mobileConversationList, mobileConversationEmpty, conversationSearch.value);
+}
+
+function openConversation(id) {
+  const conversation = getConversation(id);
+  if (!conversation) return;
+  activeConversationId = id;
+  conversationVersion += 1;
+  isResponding = false;
+  chatMessages.replaceChildren();
+  attachments = [];
+  renderAttachments();
+  messageInput.value = '';
+  resizeInput();
+  conversation.messages.forEach((message, index) => {
+    if (message.role === 'user') {
+      appendUserMessage(message.content, message.attachments || [], message.content, id, index);
+    } else {
+      const previousUser = conversation.messages.slice(0, index).reverse().find((item) => item.role === 'user');
+      appendAssistantText(message.content, previousUser?.content || '', previousUser?.attachments || [], message.model || selectedModelId, id, index);
+    }
+  });
+  setMenu(false);
+  setView('chat');
+  setDesktopTab(conversation.sample ? desktopSampleTab : desktopChatTab);
+  renderConversationLists();
+  scrollToBottom();
+}
+
+function loadSampleConversation() {
+  let sample = conversations.find((conversation) => conversation.sample);
+  if (!sample) {
+    sample = createSampleConversation();
+    conversations.push(sample);
+    saveConversations();
+  }
+  openConversation(sample.id);
+}
+
+function setConversationFilter(value) {
+  conversationFilter = value;
+  document.querySelectorAll('.conversation-filter').forEach((select) => {
+    select.value = value;
+  });
+  renderConversationLists();
+}
+
+saveConversations();
+
 function updateSendState() {
   sendButton.disabled = isResponding || (!messageInput.value.trim() && attachments.length === 0);
 }
@@ -183,12 +410,15 @@ const iconPaths = {
   edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
   save: '<path d="M20 6 9 17l-5-5"/>',
   close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  export: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
+  archive: '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/>',
+  delete: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5"/><path d="M14 11v5"/>',
 };
 
-function createIconButton(label, icon, onClick) {
+function createIconButton(label, icon, onClick, className = 'message-action') {
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'icon-button message-action';
+  button.className = `icon-button ${className}`;
   button.dataset.action = icon;
   button.setAttribute('aria-label', label);
   button.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[icon]}</svg>`;
@@ -249,6 +479,13 @@ function startPromptEdit(article) {
     if (!value) return;
     metadata.prompt = value;
     paragraph.textContent = value;
+    const conversation = getConversation(metadata.conversationId);
+    if (conversation?.messages[metadata.messageIndex]) {
+      conversation.messages[metadata.messageIndex].content = value;
+      touchConversation(conversation);
+      saveConversations();
+      renderConversationLists();
+    }
     bubble.replaceChildren(paragraph);
     renderUserActions(article);
   });
@@ -261,7 +498,7 @@ function startPromptEdit(article) {
   textarea.focus();
 }
 
-function appendUserMessage(text, attachments = [], prompt = text) {
+function appendUserMessage(text, attachments = [], prompt = text, conversationId = activeConversationId, messageIndex = -1) {
   const article = document.createElement('article');
   const bubble = document.createElement('div');
   const paragraph = document.createElement('p');
@@ -270,20 +507,20 @@ function appendUserMessage(text, attachments = [], prompt = text) {
   paragraph.className = 'message-text';
   paragraph.textContent = text;
   bubble.append(paragraph);
-  messageMetadata.set(article, { prompt, attachments });
+  messageMetadata.set(article, { prompt, attachments, conversationId, messageIndex });
   article.append(bubble, createMessageActions());
   chatMessages.append(article);
   renderUserActions(article);
   return article;
 }
 
-function createAssistantMessage(text, prompt, attachments, model) {
+function createAssistantMessage(text, prompt, attachments, model, conversationId = activeConversationId, messageIndex = -1) {
   const article = document.createElement('article');
   const paragraph = document.createElement('p');
   article.className = 'message assistant';
   paragraph.className = 'assistant-text message-text';
   paragraph.textContent = text;
-  const metadata = { prompt, attachments, model, response: text };
+  const metadata = { prompt, attachments, model, response: text, conversationId, messageIndex };
   messageMetadata.set(article, metadata);
   const copyButton = createIconButton('Copier la réponse', 'copy', () => copyText(metadata.response));
   const regenerateButton = createIconButton('Recommencer la réponse', 'regenerate', () => regenerateAssistantMessage(article));
@@ -292,8 +529,8 @@ function createAssistantMessage(text, prompt, attachments, model) {
   return article;
 }
 
-function appendAssistantText(text, prompt = '', attachments = [], model = selectedModelId) {
-  const article = createAssistantMessage(text, prompt, attachments, model);
+function appendAssistantText(text, prompt = '', attachments = [], model = selectedModelId, conversationId = activeConversationId, messageIndex = -1) {
+  const article = createAssistantMessage(text, prompt, attachments, model, conversationId, messageIndex);
   chatMessages.append(article);
   return article;
 }
@@ -395,6 +632,8 @@ async function getAuthToken() {
 }
 
 async function sendChatMessage(text, currentAttachments, token, version, replaceArticle = null, model = selectedModelId) {
+  const replaceMetadata = replaceArticle ? messageMetadata.get(replaceArticle) : null;
+  const conversationId = replaceMetadata?.conversationId || activeConversationId;
   const response = await fetch('/api/chat', {
     method: 'POST',
     headers: {
@@ -414,12 +653,24 @@ async function sendChatMessage(text, currentAttachments, token, version, replace
     const error = new Error(data.error || 'Erreur du service IA');
     throw error;
   }
-  if (version !== conversationVersion) return;
-  if (replaceArticle) {
-    replaceArticle.replaceWith(createAssistantMessage(data.message, text, currentAttachments, model));
+  if (version !== conversationVersion || conversationId !== activeConversationId) return;
+  const conversation = getConversation(conversationId);
+  if (!conversation || (replaceArticle && !replaceMetadata)) return;
+  if (replaceMetadata) {
+    const messageIndex = replaceMetadata.messageIndex;
+    if (!conversation.messages[messageIndex]) return;
+    conversation.messages[messageIndex] = { role: 'assistant', content: data.message, model };
+    touchConversation(conversation);
+    saveConversations();
+    replaceArticle.replaceWith(createAssistantMessage(data.message, replaceMetadata.prompt, replaceMetadata.attachments, model, conversationId, messageIndex));
   } else {
-    appendAssistantText(data.message, text, currentAttachments, model);
+    const messageIndex = conversation.messages.length;
+    conversation.messages.push({ role: 'assistant', content: data.message, model });
+    touchConversation(conversation);
+    saveConversations();
+    appendAssistantText(data.message, text, currentAttachments, model, conversationId, messageIndex);
   }
+  renderConversationLists();
   updateQuotaDisplay(data.remaining);
 }
 
@@ -484,6 +735,7 @@ async function reportAssistantMessage(article) {
 }
 
 function resetConversation() {
+  activeConversationId = null;
   conversationVersion += 1;
   isResponding = false;
   if (recognition) recognition.stop();
@@ -494,22 +746,10 @@ function resetConversation() {
   setView('home');
   setDesktopTab(desktopChatTab);
   resizeInput();
+  renderConversationLists();
 }
 
-function loadSampleConversation() {
-  conversationVersion += 1;
-  isResponding = false;
-  chatMessages.replaceChildren();
-  const firstPrompt = 'Je lance une application de productivité. Peux-tu me proposer une campagne marketing ?';
-  appendUserMessage(firstPrompt);
-  appendAssistantText('Voici une première piste : cibler les travailleurs à distance, mettre en avant un gain de temps concret et partager des conseils courts sur LinkedIn et Instagram.', firstPrompt);
-  const secondPrompt = 'Quels canaux privilégier ?';
-  appendUserMessage(secondPrompt);
-  appendAssistantText('Commencez par LinkedIn pour une audience professionnelle, Instagram pour des conseils rapides et YouTube Shorts pour des tutoriels.', secondPrompt);
-  setView('chat');
-  setDesktopTab(desktopSampleTab);
-  scrollToBottom();
-}
+renderConversationLists();
 
 menuButton.addEventListener('click', () => setMenu(true));
 closeMenuButton.addEventListener('click', () => setMenu(false));
@@ -518,35 +758,13 @@ newChatButton.addEventListener('click', () => {
   setMenu(false);
   resetConversation();
 });
-sampleChatButton.addEventListener('click', () => {
-  setMenu(false);
-  loadSampleConversation();
-});
 desktopNewChatButton.addEventListener('click', resetConversation);
-desktopSampleButton.addEventListener('click', loadSampleConversation);
-desktopChatTab.addEventListener('click', () => {
-  setView('home');
-  setDesktopTab(desktopChatTab);
-});
+desktopChatTab.addEventListener('click', resetConversation);
 desktopSampleTab.addEventListener('click', loadSampleConversation);
-sidebarSearch.addEventListener('input', () => {
-  const query = sidebarSearch.value.trim().toLowerCase();
-  const items = document.querySelectorAll('.history-item');
-  const empty = document.querySelector('.history-empty');
-  let visible = 0;
-  items.forEach((item) => {
-    const matches = item.textContent.toLowerCase().includes(query);
-    item.hidden = !matches;
-    if (matches) visible += 1;
-  });
-  empty.hidden = visible > 0 || !query;
-  empty.textContent = query ? 'Aucun résultat.' : 'Vos conversations apparaîtront ici.';
-});
-conversationSearch.addEventListener('input', () => {
-  const query = conversationSearch.value.trim().toLowerCase();
-  sideMenu.querySelectorAll('[data-conversation]').forEach((item) => {
-    item.hidden = !item.textContent.toLowerCase().includes(query);
-  });
+sidebarSearch.addEventListener('input', renderConversationLists);
+conversationSearch.addEventListener('input', renderConversationLists);
+document.querySelectorAll('.conversation-filter').forEach((select) => {
+  select.addEventListener('change', () => setConversationFilter(select.value));
 });
 addButton.addEventListener('click', () => fileInput.click());
 microphoneButton.addEventListener('click', toggleVoiceRecognition);
@@ -609,8 +827,19 @@ chatForm.addEventListener('submit', async (event) => {
     window.essuriaAuth?.open();
     return;
   }
+  let conversation = getConversation(activeConversationId);
+  if (!conversation) {
+    conversation = createConversation(text.slice(0, 60) || 'Nouvelle conversation');
+    conversations.push(conversation);
+    activeConversationId = conversation.id;
+  }
+  conversation.messages.push({ role: 'user', content: text, attachments: currentAttachments });
+  const userMessageIndex = conversation.messages.length - 1;
+  touchConversation(conversation);
+  saveConversations();
   setView('chat');
-  appendUserMessage(text || currentAttachments.map((attachment) => attachment.name).join(', '), currentAttachments, text);
+  appendUserMessage(text || currentAttachments.map((attachment) => attachment.name).join(', '), currentAttachments, text, conversation.id, userMessageIndex);
+  renderConversationLists();
   scrollToBottom();
   messageInput.value = '';
   attachments = [];

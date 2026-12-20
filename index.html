@@ -30,10 +30,17 @@
           <svg class="lucide lucide-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg>
           <input id="sidebarSearch" type="search" placeholder="Search" aria-label="Rechercher">
         </label>
-        <div class="sidebar-history-header">Conversations</div>
+        <div class="sidebar-history-header">
+          <span>Conversations</span>
+          <select id="conversationFilter" class="conversation-filter" aria-label="Filtrer les conversations">
+            <option value="all">Toutes</option>
+            <option value="active">Actives</option>
+            <option value="archived">Archivées</option>
+          </select>
+        </div>
         <div class="sidebar-history" id="sidebarHistory">
-          <button class="history-item" id="desktopSampleButton" type="button"><svg class="lucide lucide-message-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg><span>Exemple de conversation</span></button>
-          <p class="history-empty">Vos conversations apparaîtront ici.</p>
+          <div id="desktopConversationList" class="conversation-list"></div>
+          <p class="history-empty" id="desktopConversationEmpty">Vos conversations apparaîtront ici.</p>
         </div>
         <div class="desktop-plan-card">
           <span class="plan-label">Formule actuelle</span>
@@ -260,6 +267,11 @@
             <svg class="lucide lucide-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg>
             <input id="conversationSearch" type="search" placeholder="Rechercher une conversation" aria-label="Rechercher une conversation">
           </label>
+          <select id="mobileConversationFilter" class="conversation-filter" aria-label="Filtrer les conversations">
+            <option value="all">Toutes</option>
+            <option value="active">Actives</option>
+            <option value="archived">Archivées</option>
+          </select>
           <button class="menu-item" id="newChatButton" type="button"><svg
   class="lucide lucide-plus"
   xmlns="http://www.w3.org/2000/svg"
@@ -278,23 +290,8 @@
 
             <span class="menu-item-content"><span>Nouvelle conversation</span></span>
           </button>
-          <button class="menu-item" id="sampleChatButton" data-conversation type="button"><svg
-  class="lucide lucide-message-circle"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="1.5"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />
-</svg>
-
-            <span class="menu-item-content"><span>Voir un exemple</span></span>
-          </button>
+          <div id="mobileConversationList" class="mobile-conversation-list"></div>
+          <p class="history-empty" id="mobileConversationEmpty">Vos conversations apparaîtront ici.</p>
         </nav>
         <div class="menu-footer">
           <button class="menu-upgrade" id="upgradeButton" type="button"><svg class="menu-upgrade-star" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c2.8 14.2 11.8 23.2 26 26-14.2 2.8-23.2 11.8-26 26C29.2 43.8 20.2 34.8 6 32 20.2 29.2 29.2 20.2 32 6Z" fill="currentColor" /></svg><span>Passer à Standard</span></button>
