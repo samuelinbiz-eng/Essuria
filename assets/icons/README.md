@@ -1,9 +1,9 @@
-# Icônes Phosphor Bold
+# Icônes Lucide
 
-Pack **Phosphor Bold**, licence MIT, version `@phosphor-icons/core` 2.1.1.
+Pack **Lucide**, licence ISC, version `lucide-static` 1.94.0.
 
-- Site : https://phosphoricons.com
-- Paquet : https://www.npmjs.com/package/@phosphor-icons/core
+- Site : https://lucide.dev
+- Paquet : https://www.npmjs.com/package/lucide-static
 - Licence : `LICENSE` dans ce dossier.
 
-Les SVG sont intégrés dans les boutons de l’interface pour utiliser `currentColor`.
+Les icônes sont utilisées avec un trait de **1,5 px** dans les boutons de l’interface.

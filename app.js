@@ -7,11 +7,10 @@ const newChatButton = document.querySelector('#newChatButton');
 const sampleChatButton = document.querySelector('#sampleChatButton');
 const planButton = document.querySelector('#planButton');
 const upgradeButton = document.querySelector('#upgradeButton');
-const desktopHomeButton = document.querySelector('#desktopHomeButton');
 const desktopNewChatButton = document.querySelector('#desktopNewChatButton');
 const desktopSampleButton = document.querySelector('#desktopSampleButton');
-const desktopModelsButton = document.querySelector('#desktopModelsButton');
 const desktopUpgradeButton = document.querySelector('#desktopUpgradeButton');
+const historySearch = document.querySelector('#historySearch');
 const homeScreen = document.querySelector('#homeScreen');
 const chatScreen = document.querySelector('#chatScreen');
 const chatMessages = document.querySelector('#chatMessages');
@@ -58,7 +57,6 @@ function setView(view) {
   const isHome = view === 'home';
   homeScreen.classList.toggle('is-active', isHome);
   chatScreen.classList.toggle('is-active', !isHome);
-  desktopHomeButton.classList.toggle('is-active', isHome);
   homeScreen.setAttribute('aria-hidden', String(!isHome));
   chatScreen.setAttribute('aria-hidden', String(isHome));
   scrollToBottom();
@@ -287,10 +285,21 @@ sampleChatButton.addEventListener('click', () => {
 });
 planButton.addEventListener('click', () => showComposerMessage('Les abonnements seront disponibles au lancement des paiements.'));
 upgradeButton.addEventListener('click', () => showComposerMessage('Les abonnements seront disponibles au lancement des paiements.'));
-desktopHomeButton.addEventListener('click', () => setView('home'));
 desktopNewChatButton.addEventListener('click', resetConversation);
 desktopSampleButton.addEventListener('click', loadSampleConversation);
-desktopModelsButton.addEventListener('click', () => showComposerMessage('Les modèles inclus dans votre formule sont affichés dans le panneau de droite.'));
+historySearch.addEventListener('input', () => {
+  const query = historySearch.value.trim().toLowerCase();
+  const items = document.querySelectorAll('.history-item');
+  const empty = document.querySelector('.history-empty');
+  let visible = 0;
+  items.forEach((item) => {
+    const matches = item.textContent.toLowerCase().includes(query);
+    item.hidden = !matches;
+    if (matches) visible += 1;
+  });
+  empty.hidden = visible > 0;
+  empty.textContent = query ? 'Aucun résultat.' : 'Vos conversations apparaîtront ici.';
+});
 desktopUpgradeButton.addEventListener('click', () => showComposerMessage('Les abonnements seront disponibles au lancement des paiements.'));
 suggestionCards.forEach((card) => {
   card.addEventListener('click', () => {

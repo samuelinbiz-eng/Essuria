@@ -109,9 +109,9 @@ textarea:focus-visible {
 .icon-button svg {
   width: 21px;
   height: 21px;
-  fill: currentColor;
-  stroke: none;
-  stroke-width: 1.7;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -365,9 +365,9 @@ textarea:focus-visible {
 .model-button svg {
   width: 14px;
   height: 14px;
-  fill: currentColor;
-  stroke: none;
-  stroke-width: 1.7;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -428,9 +428,9 @@ textarea:focus-visible {
 .send-button svg {
   width: 18px;
   height: 18px;
-  fill: currentColor;
-  stroke: none;
-  stroke-width: 1.8;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -530,9 +530,9 @@ textarea:focus-visible {
   width: 18px;
   height: 18px;
   flex: 0 0 auto;
-  fill: currentColor;
-  stroke: none;
-  stroke-width: 1.7;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -676,7 +676,7 @@ textarea:focus-visible {
 
 .desktop-sidebar {
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
   min-height: 0;
   padding: 24px 18px 18px;
   overflow-y: auto;
@@ -721,9 +721,9 @@ textarea:focus-visible {
 .desktop-new-chat svg {
   width: 17px;
   height: 17px;
-  fill: currentColor;
-  stroke: none;
-  stroke-width: 1.8;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
   stroke-linecap: round;
 }
 
@@ -750,9 +750,9 @@ textarea:focus-visible {
 .desktop-nav-item svg {
   width: 18px;
   height: 18px;
-  fill: currentColor;
-  stroke: none;
-  stroke-width: 1.7;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -1226,6 +1226,85 @@ textarea:focus-visible {
 .model-button svg {
   width: 16px;
   height: 16px;
+}
+
+.sidebar-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.sidebar-search svg,
+.history-item svg,
+.desktop-upgrade svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sidebar-search input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+}
+
+.sidebar-history-header {
+  padding: 0 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sidebar-history {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  text-align: left;
+}
+
+.history-item:hover {
+  background: var(--surface-muted);
+}
+
+.history-empty {
+  margin: 8px 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.desktop-upgrade {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
 @media (prefers-reduced-motion: reduce) {
