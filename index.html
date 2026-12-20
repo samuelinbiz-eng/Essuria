@@ -3,9 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f4f4f2" />
+    <meta name="theme-color" content="#fafaf9" />
     <meta name="description" content="Essuria, votre espace tout-en-un pour utiliser plusieurs intelligences artificielles." />
     <title>Essuria — Toutes vos IA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css" />
     <script src="firebase-config.js"></script>
     <script src="app.js" defer></script>
@@ -151,11 +154,26 @@
           </button>
         </div>
         <nav class="menu-nav" aria-label="Navigation">
-          <button class="menu-item is-current" id="homeButton" type="button"><span>Accueil</span></button>
-          <button class="menu-item" id="newChatButton" type="button"><span>Nouvelle conversation</span></button>
-          <button class="menu-item" id="sampleChatButton" type="button"><span>Voir un exemple</span></button>
-          <button class="menu-item" id="authButton" data-auth-open type="button"><span>Connexion / Compte</span></button>
-          <button class="menu-item" id="upgradeButton" type="button"><span>Passer à Standard</span><small>3 000 FCFA/mois</small></button>
+          <button class="menu-item is-current" id="homeButton" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-6v-6h-4v6H4z" /></svg>
+            <span class="menu-item-content"><span>Accueil</span></span>
+          </button>
+          <button class="menu-item" id="newChatButton" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            <span class="menu-item-content"><span>Nouvelle conversation</span></span>
+          </button>
+          <button class="menu-item" id="sampleChatButton" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg>
+            <span class="menu-item-content"><span>Voir un exemple</span></span>
+          </button>
+          <button class="menu-item" id="authButton" data-auth-open type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.8-4 3.2-6 7-6s6.2 2 7 6" /></svg>
+            <span class="menu-item-content"><span>Connexion / Compte</span></span>
+          </button>
+          <button class="menu-item" id="upgradeButton" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1.4 4.8 4.2 7.6 9 9-4.8 1.4-7.6 4.2-9 9-1.4-4.8-4.2-7.6-9-9 4.8-1.4 7.6-4.2 9-9Z" /></svg>
+            <span class="menu-item-content"><span>Passer à Standard</span><small>3 000 FCFA/mois</small></span>
+          </button>
         </nav>
         <div class="menu-footer"><span class="status-dot"></span><span>Prototype d’interface</span></div>
       </aside>
