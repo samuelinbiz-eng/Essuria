@@ -12,6 +12,7 @@ Essuria centralise l’accès à différentes intelligences artificielles dans u
 - Menu latéral, sélecteur de modèle et conversation d’exemple
 - Interface en HTML, CSS et JavaScript natifs
 - Logos des fournisseurs du PDF avec sources dans `assets/logos/README.md`
+- Police globale Plus Jakarta Sans et textes agrandis
 
 ## Compteur de crédits
 
