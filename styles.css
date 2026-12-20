@@ -515,18 +515,69 @@ textarea:focus-visible {
 .menu-footer {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  width: 100%;
   margin-top: auto;
-  padding: 12px 14px;
-  color: var(--muted);
-  font-size: 13.2px;
+  padding: 12px 0 0;
 }
 
-.status-dot {
-  width: 7px;
-  height: 7px;
+.menu-upgrade {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #87ceeb;
+  color: #082f49;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.menu-upgrade:hover {
+  background: #75c7e8;
+}
+
+.menu-upgrade svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.menu-auth-round {
+  display: inline-flex;
+  flex: 0 0 46px;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  background: #7c8b6f;
+  background: #f1f1f1;
+  color: #1f2937;
+}
+
+.menu-auth-round:hover {
+  background: #e5e7eb;
+}
+
+.menu-auth-round svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 @media (min-width: 700px) {
