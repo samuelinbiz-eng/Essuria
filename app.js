@@ -2,7 +2,7 @@ const menuButton = document.querySelector('#menuButton');
 const closeMenuButton = document.querySelector('#closeMenuButton');
 const sideMenu = document.querySelector('#sideMenu');
 const scrim = document.querySelector('#scrim');
-const homeButton = document.querySelector('#homeButton');
+const conversationSearch = document.querySelector('#conversationSearch');
 const newChatButton = document.querySelector('#newChatButton');
 const sampleChatButton = document.querySelector('#sampleChatButton');
 const desktopNewChatButton = document.querySelector('#desktopNewChatButton');
@@ -514,11 +514,6 @@ function loadSampleConversation() {
 menuButton.addEventListener('click', () => setMenu(true));
 closeMenuButton.addEventListener('click', () => setMenu(false));
 scrim.addEventListener('click', () => setMenu(false));
-homeButton.addEventListener('click', () => {
-  setMenu(false);
-  setView('home');
-  setDesktopTab(desktopChatTab);
-});
 newChatButton.addEventListener('click', () => {
   setMenu(false);
   resetConversation();
@@ -546,6 +541,12 @@ sidebarSearch.addEventListener('input', () => {
   });
   empty.hidden = visible > 0 || !query;
   empty.textContent = query ? 'Aucun résultat.' : 'Vos conversations apparaîtront ici.';
+});
+conversationSearch.addEventListener('input', () => {
+  const query = conversationSearch.value.trim().toLowerCase();
+  sideMenu.querySelectorAll('[data-conversation]').forEach((item) => {
+    item.hidden = !item.textContent.toLowerCase().includes(query);
+  });
 });
 addButton.addEventListener('click', () => fileInput.click());
 microphoneButton.addEventListener('click', toggleVoiceRecognition);
