@@ -76,7 +76,6 @@ async function initializeAuth() {
   authSdk.onAuthStateChanged(auth, (user) => {
     currentUser = user;
     updateAuthUI();
-    window.essuriaRefreshQuota?.();
   });
 }
 

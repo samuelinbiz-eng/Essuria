@@ -25,7 +25,6 @@
           <button class="sidebar-tab is-active" id="desktopChatTab" type="button" role="tab" aria-selected="true"><svg class="lucide lucide-message-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg><span>Chat</span></button>
           <button class="sidebar-tab" id="desktopSampleTab" type="button" role="tab" aria-selected="false"><svg class="lucide lucide-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></svg><span>Exemple</span></button>
         </div>
-        <button class="desktop-new-chat new-chat-button" id="desktopNewChatButton" type="button"><svg class="lucide lucide-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg><span>New Chat</span></button>
         <div class="sidebar-shortcuts" aria-label="Raccourcis">
           <button class="sidebar-shortcut" type="button"><svg class="lucide lucide-file-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg><span>Documents</span></button>
           <button class="sidebar-shortcut" type="button"><svg class="lucide lucide-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></svg><span>Gallery</span></button>
@@ -51,19 +50,7 @@
           <p>20 000 crédits toutes les 2,5 h et 100 000 crédits par semaine.</p>
           <button class="desktop-upgrade" id="desktopUpgradeButton" type="button"><svg class="lucide lucide-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg><span>Passer à Standard</span></button>
         </div>
-        <div class="sidebar-quota" aria-label="Usage hebdomadaire">
-          <div class="sidebar-quota-header">
-            <span>Usage cette semaine</span>
-            <strong id="sidebarWeekCredits">100 000 crédits restants</strong>
-          </div>
-          <div class="sidebar-quota-track" data-quota-track role="progressbar" aria-label="Crédits utilisés cette semaine" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <span data-quota-progress></span>
-          </div>
-          <div class="sidebar-quota-footer">
-            <span data-quota-used>0 utilisés</span>
-            <span>100 000 max</span>
-          </div>
-        </div>
+        <button class="desktop-new-chat new-chat-button" id="desktopNewChatButton" type="button"><svg class="lucide lucide-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg><span>New Chat</span></button>
         <button class="desktop-profile" id="desktopProfileButton" data-auth-open type="button">
           <span class="profile-avatar">M</span>
           <span><strong>Mithila</strong><small data-auth-label>Formule gratuite</small></span>
@@ -254,40 +241,10 @@
             </label>
             <button class="conversation-filter" id="mobileConversationFilter" type="button" aria-label="Filtrer les conversations : Toutes. Cliquer pour Actives." title="Filtre : Toutes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" /></svg></button>
           </div>
-          <button class="menu-item new-chat-button" id="newChatButton" type="button"><svg
-  class="lucide lucide-plus"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="1.5"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="M5 12h14" />
-  <path d="M12 5v14" />
-</svg>
-
-            <span class="menu-item-content"><span>Nouvelle conversation</span></span>
-          </button>
           <div id="mobileConversationList" class="mobile-conversation-list"></div>
           <p class="history-empty" id="mobileConversationEmpty">Vos conversations apparaîtront ici.</p>
         </nav>
-        <div class="sidebar-quota menu-quota" aria-label="Usage hebdomadaire">
-          <div class="sidebar-quota-header">
-            <span>Usage cette semaine</span>
-            <strong id="mobileSidebarWeekCredits">100 000 crédits restants</strong>
-          </div>
-          <div class="sidebar-quota-track" data-quota-track role="progressbar" aria-label="Crédits utilisés cette semaine" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <span data-quota-progress></span>
-          </div>
-          <div class="sidebar-quota-footer">
-            <span data-quota-used>0 utilisés</span>
-            <span>100 000 max</span>
-          </div>
-        </div>
+        <button class="menu-item new-chat-button menu-new-chat" id="newChatButton" type="button"><svg class="lucide lucide-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg><span class="menu-item-content"><span>Nouvelle conversation</span></span></button>
         <div class="menu-footer">
           <button class="menu-upgrade" id="upgradeButton" type="button"><svg class="menu-upgrade-star" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c2.8 14.2 11.8 23.2 26 26-14.2 2.8-23.2 11.8-26 26C29.2 43.8 20.2 34.8 6 32 20.2 29.2 29.2 20.2 32 6Z" fill="currentColor" /></svg><span>Passer à Standard</span></button>
           <button class="menu-auth-round" id="authButton" data-auth-open type="button" aria-label="Connexion / Inscription"><svg class="lucide lucide-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg></button>

@@ -29,9 +29,6 @@ const modelMenu = document.querySelector('#modelMenu');
 const selectedModel = document.querySelector('#selectedModel');
 const selectedModelLogo = document.querySelector('#selectedModelLogo');
 const modelOptions = document.querySelectorAll('.model-option');
-const sidebarWeekCredits = document.querySelector('#sidebarWeekCredits');
-const mobileSidebarWeekCredits = document.querySelector('#mobileSidebarWeekCredits');
-const WEEKLY_CREDIT_LIMIT = 100000;
 let conversationVersion = 0;
 let isResponding = false;
 let selectedModelId = 'claude-haiku-5-5';
@@ -594,25 +591,6 @@ function appendAssistantText(text, prompt = '', attachments = [], model = select
   return article;
 }
 
-function updateQuotaDisplay(remaining) {
-  if (!remaining) return;
-  const sidebarQuota = `${remaining.week.toLocaleString('fr-FR')} crédits restants`;
-  if (sidebarWeekCredits) sidebarWeekCredits.textContent = sidebarQuota;
-  if (mobileSidebarWeekCredits) mobileSidebarWeekCredits.textContent = sidebarQuota;
-  const used = Math.min(WEEKLY_CREDIT_LIMIT, Math.max(0, WEEKLY_CREDIT_LIMIT - remaining.week));
-  const percentage = (used / WEEKLY_CREDIT_LIMIT) * 100;
-  document.querySelectorAll('[data-quota-track]').forEach((track) => {
-    track.setAttribute('aria-valuenow', String(Math.round(percentage)));
-    track.setAttribute('aria-valuetext', `${used.toLocaleString('fr-FR')} crédits utilisés sur ${WEEKLY_CREDIT_LIMIT.toLocaleString('fr-FR')}`);
-  });
-  document.querySelectorAll('[data-quota-progress]').forEach((progress) => {
-    progress.style.width = `${percentage}%`;
-  });
-  document.querySelectorAll('[data-quota-used]').forEach((label) => {
-    label.textContent = `${used.toLocaleString('fr-FR')} utilisés`;
-  });
-}
-
 function renderAttachments() {
   attachmentList.replaceChildren();
   attachments.forEach((attachment, index) => {
@@ -703,21 +681,6 @@ async function getAuthToken() {
   }
 }
 
-async function refreshQuotaDisplay() {
-  const token = await getAuthToken();
-  if (!token) return;
-  try {
-    const response = await fetch('/api/credits?plan=gratuit', {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!response.ok) return;
-    const data = await response.json();
-    updateQuotaDisplay(data);
-  } catch {}
-}
-
-window.essuriaRefreshQuota = refreshQuotaDisplay;
-
 async function sendChatMessage(text, currentAttachments, token, version, replaceArticle = null, model = selectedModelId) {
   const replaceMetadata = replaceArticle ? messageMetadata.get(replaceArticle) : null;
   const conversationId = replaceMetadata?.conversationId || activeConversationId;
@@ -758,7 +721,6 @@ async function sendChatMessage(text, currentAttachments, token, version, replace
     appendAssistantText(data.message, text, currentAttachments, model, conversationId, messageIndex);
   }
   renderConversationLists();
-  updateQuotaDisplay(data.remaining);
 }
 
 async function regenerateAssistantMessage(article) {
