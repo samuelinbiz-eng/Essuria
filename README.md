@@ -11,6 +11,7 @@ Essuria centralise l’accès à différentes intelligences artificielles dans u
 - Design mobile responsive, fond ivoire et cartes blanches arrondies
 - Menu latéral, sélecteur de modèle et conversation d’exemple
 - Interface en HTML, CSS et JavaScript natifs
+- Logos des fournisseurs du PDF avec sources dans `assets/logos/README.md`
 
 ## Compteur de crédits
 

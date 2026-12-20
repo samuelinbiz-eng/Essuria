@@ -26,6 +26,7 @@ const modelPicker = document.querySelector('#modelPicker');
 const modelButton = document.querySelector('#modelButton');
 const modelMenu = document.querySelector('#modelMenu');
 const selectedModel = document.querySelector('#selectedModel');
+const selectedModelLogo = document.querySelector('#selectedModelLogo');
 const modelOptions = document.querySelectorAll('.model-option');
 const suggestionCards = document.querySelectorAll('.suggestion-card');
 const windowCredits = document.querySelector('#windowCredits');
@@ -315,6 +316,7 @@ modelButton.addEventListener('click', (event) => {
 modelOptions.forEach((option) => {
   option.addEventListener('click', () => {
     selectedModel.textContent = option.dataset.model;
+    selectedModelLogo.src = option.dataset.logo;
     selectedModelId = option.dataset.modelId || selectedModelId;
     modelOptions.forEach((item) => item.setAttribute('aria-selected', String(item === option)));
     setModelMenu(false);

@@ -99,13 +99,23 @@
               </button>
               <div class="model-picker" id="modelPicker">
                 <button class="model-button" id="modelButton" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="modelMenu">
+                  <img class="model-logo" id="selectedModelLogo" src="assets/logos/claude.svg" alt="">
                   <span id="selectedModel">Haiku 5.5</span>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
                 </button>
                 <div class="model-menu" id="modelMenu" role="listbox" aria-label="Choisir un modèle" hidden>
-                  <button class="model-option" type="button" role="option" data-model="Haiku 5.5" data-model-id="claude-haiku-5-5" aria-selected="true"><span>Haiku 5.5</span><small>Équilibré</small></button>
-                  <button class="model-option" type="button" role="option" data-model="Llama 4 Scout" data-model-id="llama-4-scout" aria-selected="false"><span>Llama 4 Scout</span><small>Rapide</small></button>
-                  <button class="model-option" type="button" role="option" data-model="Mistral Small 4" data-model-id="mistral-small-4" aria-selected="false"><span>Mistral Small 4</span><small>Précis</small></button>
+                  <button class="model-option" type="button" role="option" data-model="Haiku 5.5" data-model-id="claude-haiku-5-5" data-logo="assets/logos/claude.svg" aria-selected="true">
+                    <span class="model-option-label"><img class="model-logo" src="assets/logos/claude.svg" alt=""><span>Haiku 5.5</span></span>
+                    <small>Équilibré</small>
+                  </button>
+                  <button class="model-option" type="button" role="option" data-model="Llama 4 Scout" data-model-id="llama-4-scout" data-logo="assets/logos/meta.svg" aria-selected="false">
+                    <span class="model-option-label"><img class="model-logo" src="assets/logos/meta.svg" alt=""><span>Llama 4 Scout</span></span>
+                    <small>Rapide</small>
+                  </button>
+                  <button class="model-option" type="button" role="option" data-model="Mistral Small 4" data-model-id="mistral-small-4" data-logo="assets/logos/mistral.svg" aria-selected="false">
+                    <span class="model-option-label"><img class="model-logo" src="assets/logos/mistral.svg" alt=""><span>Mistral Small 4</span></span>
+                    <small>Précis</small>
+                  </button>
                 </div>
               </div>
               <button class="icon-button" id="microphoneButton" type="button" aria-label="Dicter un message">
@@ -137,6 +147,18 @@
             <li><span>Haiku 5.5</span><small>1 crédit/token</small></li>
             <li><span>Llama 4 Scout</span><small>2 crédits/token</small></li>
             <li><span>Mistral Small 4</span><small>2 crédits/token</small></li>
+          </ul>
+        </section>
+        <section class="aside-card">
+          <p class="aside-eyebrow">Fournisseurs du PDF</p>
+          <h2>IA incluses</h2>
+          <ul class="provider-list">
+            <li><img src="assets/logos/claude.svg" alt=""><span>Anthropic</span></li>
+            <li><img src="assets/logos/meta.svg" alt=""><span>Meta</span></li>
+            <li><img src="assets/logos/mistral.svg" alt=""><span>Mistral</span></li>
+            <li><img src="assets/logos/google.svg" alt=""><span>Google</span></li>
+            <li><img src="assets/logos/openai.svg" alt=""><span>OpenAI</span></li>
+            <li><img src="assets/logos/grok.svg" alt=""><span>xAI / Grok</span></li>
           </ul>
         </section>
         <section class="aside-card aside-tip">
