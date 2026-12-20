@@ -48,13 +48,15 @@
           <span class="plan-label">Formule actuelle</span>
           <strong>Gratuit</strong>
           <p>20 000 crédits toutes les 2,5 h et 100 000 crédits par semaine.</p>
-          <button class="desktop-upgrade" id="desktopUpgradeButton" type="button"><svg class="lucide lucide-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg><span>Passer à Standard</span></button>
         </div>
-        <button class="desktop-new-chat new-chat-button" id="desktopNewChatButton" type="button"><svg class="lucide lucide-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg><span>New Chat</span></button>
-        <button class="desktop-profile" id="desktopProfileButton" data-auth-open type="button">
-          <span class="profile-avatar">M</span>
-          <span><strong>Mithila</strong><small data-auth-label>Formule gratuite</small></span>
-        </button>
+        <button class="desktop-new-chat new-chat-button" id="desktopNewChatButton" type="button"><span>+ Nouveau</span></button>
+        <div class="account-capsule desktop-account-capsule">
+          <button class="desktop-upgrade" id="desktopUpgradeButton" type="button"><svg class="lucide lucide-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg><span>Passer à Standard</span></button>
+          <button class="desktop-profile" id="desktopProfileButton" data-auth-open type="button">
+            <span class="profile-avatar">M</span>
+            <span><strong>Mithila</strong><small data-auth-label>Formule gratuite</small></span>
+          </button>
+        </div>
       </aside>
 
       <div class="primary-column">
@@ -244,8 +246,8 @@
           <div id="mobileConversationList" class="mobile-conversation-list"></div>
           <p class="history-empty" id="mobileConversationEmpty">Vos conversations apparaîtront ici.</p>
         </nav>
-        <button class="menu-item new-chat-button menu-new-chat" id="newChatButton" type="button"><svg class="lucide lucide-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg><span class="menu-item-content"><span>Nouvelle conversation</span></span></button>
-        <div class="menu-footer">
+        <button class="menu-item new-chat-button menu-new-chat" id="newChatButton" type="button"><span>+ Nouveau</span></button>
+        <div class="menu-footer account-capsule">
           <button class="menu-upgrade" id="upgradeButton" type="button"><svg class="menu-upgrade-star" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c2.8 14.2 11.8 23.2 26 26-14.2 2.8-23.2 11.8-26 26C29.2 43.8 20.2 34.8 6 32 20.2 29.2 29.2 20.2 32 6Z" fill="currentColor" /></svg><span>Passer à Standard</span></button>
           <button class="menu-auth-round" id="authButton" data-auth-open type="button" aria-label="Connexion / Inscription"><svg class="lucide lucide-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg></button>
         </div>
