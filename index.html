@@ -8,7 +8,7 @@
     <title>Essuria — Toutes vos IA</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css" />
     <script src="firebase-config.js"></script>
     <script src="app.js" defer></script>
@@ -16,15 +16,13 @@
   </head>
   <body>
     <div class="app-shell">
-      <aside class="desktop-sidebar" aria-label="Navigation pour ordinateur">
-        <div class="desktop-brand">
-          <span class="desktop-brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 64 64"><path d="M32 6c2.8 14.2 11.8 23.2 26 26-14.2 2.8-23.2 11.8-26 26C29.2 43.8 20.2 34.8 6 32 20.2 29.2 29.2 20.2 32 6Z" fill="currentColor" /></svg>
-          </span>
-          <span>essuria</span>
+      <aside class="desktop-sidebar" aria-label="Navigation SaaS">
+        <div class="desktop-brand" aria-label="Essuria">
+          <span class="desktop-brand-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c2.8 14.2 11.8 23.2 26 26-14.2 2.8-23.2 11.8-26 26C29.2 43.8 20.2 34.8 6 32 20.2 29.2 29.2 20.2 32 6Z" fill="currentColor" /></svg></span>
         </div>
-        <button class="desktop-new-chat" id="desktopNewChatButton" type="button"><svg
-  class="lucide lucide-plus"
+        <div class="sidebar-tabs" role="tablist" aria-label="Sections">
+          <button class="sidebar-tab is-active" type="button" role="tab" aria-selected="true" data-tab="chat"><svg
+  class="lucide lucide-message-circle"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -35,9 +33,58 @@
   stroke-linecap="round"
   stroke-linejoin="round"
 >
-  <path d="M5 12h14" />
-  <path d="M12 5v14" />
-</svg><span>Nouvelle conversation</span></button>
+  <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />
+</svg><span>Chat</span></button>
+          <button class="sidebar-tab" type="button" role="tab" aria-selected="false" data-tab="code"><svg
+  class="lucide lucide-code"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m16 18 6-6-6-6" />
+  <path d="m8 6-6 6 6 6" />
+</svg><span>Code</span></button>
+          <button class="sidebar-tab" type="button" role="tab" aria-selected="false" data-tab="solutions"><svg
+  class="lucide lucide-lightbulb"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+  <path d="M9 18h6" />
+  <path d="M10 22h4" />
+</svg><span>Solutions</span></button>
+          <button class="sidebar-tab" type="button" role="tab" aria-selected="false" data-tab="docs"><svg
+  class="lucide lucide-file-text"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M10 9H8" />
+  <path d="M16 13H8" />
+  <path d="M16 17H8" />
+</svg><span>Docs</span></button>
+        </div>
         <label class="sidebar-search">
           <svg
   class="lucide lucide-search"
@@ -54,12 +101,10 @@
   <path d="m21 21-4.34-4.34" />
   <circle cx="11" cy="11" r="8" />
 </svg>
-          <input id="historySearch" type="search" placeholder="Rechercher..." aria-label="Rechercher dans l’historique">
+          <input id="sidebarSearch" type="search" placeholder="Search" aria-label="Rechercher">
         </label>
-        <div class="sidebar-history-header">Historique</div>
-        <div class="sidebar-history" id="sidebarHistory">
-          <button class="history-item" id="desktopSampleButton" type="button"><svg
-  class="lucide lucide-message-circle"
+        <button class="desktop-new-chat" id="desktopNewChatButton" type="button"><svg
+  class="lucide lucide-plus"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -70,9 +115,114 @@
   stroke-linecap="round"
   stroke-linejoin="round"
 >
-  <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />
-</svg><span>Exemple de conversation</span></button>
-          <p class="history-empty">Vos conversations apparaîtront ici.</p>
+  <path d="M5 12h14" />
+  <path d="M12 5v14" />
+</svg><span>New Chat</span></button>
+        <nav class="sidebar-menu" aria-label="Menu">
+          <button class="sidebar-menu-item" type="button" data-label="Explore"><svg
+  class="lucide lucide-compass"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="10" />
+  <path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" />
+</svg><span>Explore</span></button>
+          <button class="sidebar-menu-item" type="button" data-label="Plugins"><svg
+  class="lucide lucide-zap"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" />
+</svg><span>Plugins</span></button>
+          <button class="sidebar-menu-item" type="button" data-label="Library"><svg
+  class="lucide lucide-book-open"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 5v16" />
+  <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" />
+</svg><span>Library</span></button>
+        </nav>
+        <div class="workspace-title">Workspaces</div>
+        <div class="workspace-list" id="workspaceList">
+          <button class="workspace-item" type="button" data-workspace="Image"><svg
+  class="lucide lucide-folder"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+</svg><span>Image</span></button>
+          <button class="workspace-item" type="button" data-workspace="Presentation"><svg
+  class="lucide lucide-folder"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+</svg><span>Presentation</span></button>
+          <button class="workspace-item" type="button" data-workspace="React"><svg
+  class="lucide lucide-folder"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+</svg><span>React</span></button>
+          <button class="workspace-item" type="button" data-workspace="Portfolio"><svg
+  class="lucide lucide-folder"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+</svg><span>Portfolio</span></button>
+          <p class="workspace-empty" hidden>Aucun résultat.</p>
         </div>
         <div class="desktop-plan-card">
           <span class="plan-label">Formule actuelle</span>
