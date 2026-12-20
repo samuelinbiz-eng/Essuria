@@ -223,6 +223,7 @@ function renderUserActions(article) {
 
 function startPromptEdit(article) {
   if (article.querySelector('.prompt-edit')) return;
+  const bubble = article.querySelector('.user-bubble');
   const paragraph = article.querySelector('.message-text');
   const actions = article.querySelector('.message-actions');
   const metadata = messageMetadata.get(article);
@@ -235,29 +236,29 @@ function startPromptEdit(article) {
     if (!value) return;
     metadata.prompt = value;
     paragraph.textContent = value;
-    textarea.remove();
-    paragraph.hidden = false;
+    bubble.replaceChildren(paragraph);
     renderUserActions(article);
   });
   const cancelButton = createIconButton('Annuler la modification', 'close', () => {
-    textarea.remove();
-    paragraph.hidden = false;
+    bubble.replaceChildren(paragraph);
     renderUserActions(article);
   });
-  paragraph.hidden = true;
   actions.replaceChildren(saveButton, cancelButton);
-  article.insertBefore(textarea, actions);
+  bubble.replaceChildren(textarea);
   textarea.focus();
 }
 
 function appendUserMessage(text, attachments = [], prompt = text) {
   const article = document.createElement('article');
+  const bubble = document.createElement('div');
   const paragraph = document.createElement('p');
   article.className = 'message user';
+  bubble.className = 'user-bubble';
   paragraph.className = 'message-text';
   paragraph.textContent = text;
+  bubble.append(paragraph);
   messageMetadata.set(article, { prompt, attachments });
-  article.append(paragraph, createMessageActions());
+  article.append(bubble, createMessageActions());
   chatMessages.append(article);
   renderUserActions(article);
   return article;
