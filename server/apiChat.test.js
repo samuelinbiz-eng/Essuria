@@ -1,0 +1,128 @@
+const test = require('node:test');
+
+const assert = require('node:assert/strict');
+
+const { createChatHandler } = require('../api/chat');
+
+function createResponse() {
+  return {
+    headers: {},
+    setHeader(name, value) {
+      this.headers[name] = value;
+    },
+    end(body) {
+      this.body = body;
+    },
+  };
+}
+
+function createRequest(body) {
+  return {
+    method: 'POST',
+    headers: { authorization: 'Bearer token' },
+    url: '/api/chat',
+    body,
+  };
+}
+
+function createCounter(calls) {
+  return {
+    async reserve(args) {
+      calls.reserve.push(args);
+      return { userId: args.userId, reserved: 1000, rate: 1, windowStart: 0, weekStart: 0 };
+    },
+    async settle(reservation, details) {
+      calls.settle.push({ reservation, details });
+      return 0;
+    },
+    async remaining(userId, plan) {
+      calls.remaining.push({ userId, plan });
+      return { window: 100, week: 1000, windowResetsAt: 'date' };
+    },
+  };
+}
+
+test('api/chat réserve puis règle les crédits après la réponse IA', async () => {
+  const calls = { reserve: [], settle: [], remaining: [] };
+  const handler = createChatHandler({
+    authenticateRequest: async () => ({ uid: 'user-1' }),
+    getCreditCounter: () => createCounter(calls),
+    callAIProvider: async () => ({ content: 'Bonjour !', usage: { inputTokens: 10, outputTokens: 5 } }),
+  });
+  const res = createResponse();
+  await handler(createRequest({
+    plan: 'gratuit',
+    model: 'claude-haiku-5-5',
+    messages: [{ role: 'user', content: 'Bonjour' }],
+  }), res);
+  assert.equal(res.statusCode, 200);
+  const payload = JSON.parse(res.body);
+  assert.equal(payload.message, 'Bonjour !');
+  assert.equal(payload.remaining.window, 100);
+  assert.equal(calls.reserve.length, 1);
+  assert.equal(calls.reserve[0].userId, 'user-1');
+  assert.ok(calls.reserve[0].inputTokens > 0);
+  assert.equal(calls.settle.length, 1);
+  assert.deepEqual(calls.settle[0].details, { inputTokens: 10, outputTokens: 5 });
+});
+
+test('api/chat rembourse toute la réservation si le fournisseur échoue', async () => {
+  const calls = { reserve: [], settle: [], remaining: [] };
+  const handler = createChatHandler({
+    authenticateRequest: async () => ({ uid: 'user-1' }),
+    getCreditCounter: () => createCounter(calls),
+    callAIProvider: async () => { throw new Error('provider down'); },
+  });
+  const res = createResponse();
+  await handler(createRequest({
+    plan: 'gratuit',
+    model: 'claude-haiku-5-5',
+    messages: [{ role: 'user', content: 'Bonjour' }],
+  }), res);
+  assert.equal(res.statusCode, 503);
+  assert.equal(calls.settle.length, 1);
+  assert.equal(calls.settle[0].details.inputTokens, undefined);
+  assert.equal(calls.settle[0].details.outputTokens, undefined);
+  assert.ok(Number.isFinite(calls.settle[0].details.now));
+});
+
+test('api/chat refuse une requête sans authentification', async () => {
+  const calls = { reserve: [], settle: [], remaining: [] };
+  const handler = createChatHandler({
+    authenticateRequest: async () => {
+      const error = new Error('Jeton Bearer manquant');
+      error.statusCode = 401;
+      throw error;
+    },
+    getCreditCounter: () => createCounter(calls),
+    callAIProvider: async () => { throw new Error('provider non attendu'); },
+  });
+  const res = createResponse();
+  await handler(createRequest({ messages: [{ role: 'user', content: 'Bonjour' }] }), res);
+  assert.equal(res.statusCode, 401);
+  assert.equal(calls.reserve.length, 0);
+});
+
+test('api/chat retourne une erreur de quota avec la date de renouvellement', async () => {
+  const calls = { reserve: [], settle: [], remaining: [] };
+  const counter = createCounter(calls);
+  counter.reserve = async () => {
+    const error = new Error('Quota épuisé');
+    error.code = 'WINDOW_QUOTA_EXCEEDED';
+    error.resetAt = '2026-01-01T00:00:00.000Z';
+    throw error;
+  };
+  const handler = createChatHandler({
+    authenticateRequest: async () => ({ uid: 'user-1' }),
+    getCreditCounter: () => counter,
+    callAIProvider: async () => { throw new Error('provider non attendu'); },
+  });
+  const res = createResponse();
+  await handler(createRequest({
+    plan: 'gratuit',
+    model: 'claude-haiku-5-5',
+    messages: [{ role: 'user', content: 'Bonjour' }],
+  }), res);
+  assert.equal(res.statusCode, 429);
+  assert.equal(JSON.parse(res.body).resetAt, '2026-01-01T00:00:00.000Z');
+});

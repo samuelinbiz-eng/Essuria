@@ -1,16 +1,9 @@
 const { getFirestore } = require('../../server/firebaseAdmin');
 const { createFirestoreCreditCounter } = require('../../server/firestoreCreditCounter');
 const { PLANS } = require('../../server/creditRules');
+const { getCreditHttpError } = require('../../server/creditHttp');
 const { authenticateRequest } = require('../../server/apiAuth');
 const { sendJson, parseJsonBody } = require('../../server/apiUtils');
-
-const RULE_ERRORS = new Set([
-  'inputTokens invalide',
-  'Modèle non inclus dans cette formule',
-  'Historique trop long : à tronquer avant l’appel',
-  'Recherche web indisponible pour ce modèle ou cette formule',
-  'Plafond hebdomadaire atteint',
-]);
 
 let creditCounter;
 
@@ -49,9 +42,8 @@ module.exports = async function handler(req, res) {
     });
     return sendJson(res, 200, result);
   } catch (error) {
-    if (error.code === 'WINDOW_QUOTA_EXCEEDED' || RULE_ERRORS.has(error.message)) {
-      return sendJson(res, 400, { error: error.message, resetAt: error.resetAt ?? null });
-    }
+    const creditError = getCreditHttpError(error);
+    if (creditError) return sendJson(res, creditError.status, creditError.body);
     return sendJson(res, 500, { error: 'Erreur serveur' });
   }
 };
