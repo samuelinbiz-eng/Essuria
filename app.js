@@ -29,8 +29,6 @@ const modelMenu = document.querySelector('#modelMenu');
 const selectedModel = document.querySelector('#selectedModel');
 const selectedModelLogo = document.querySelector('#selectedModelLogo');
 const modelOptions = document.querySelectorAll('.model-option');
-const windowCredits = document.querySelector('#windowCredits');
-const weekCredits = document.querySelector('#weekCredits');
 const sidebarWeekCredits = document.querySelector('#sidebarWeekCredits');
 const mobileSidebarWeekCredits = document.querySelector('#mobileSidebarWeekCredits');
 const WEEKLY_CREDIT_LIMIT = 100000;
@@ -598,8 +596,6 @@ function appendAssistantText(text, prompt = '', attachments = [], model = select
 
 function updateQuotaDisplay(remaining) {
   if (!remaining) return;
-  if (windowCredits) windowCredits.textContent = `${remaining.window.toLocaleString('fr-FR')} crédits`;
-  if (weekCredits) weekCredits.textContent = `${remaining.week.toLocaleString('fr-FR')} crédits`;
   const sidebarQuota = `${remaining.week.toLocaleString('fr-FR')} crédits restants`;
   if (sidebarWeekCredits) sidebarWeekCredits.textContent = sidebarQuota;
   if (mobileSidebarWeekCredits) mobileSidebarWeekCredits.textContent = sidebarQuota;
