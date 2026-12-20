@@ -11,6 +11,7 @@ const desktopChatTab = document.querySelector('#desktopChatTab');
 const desktopSampleTab = document.querySelector('#desktopSampleTab');
 const sidebarSearch = document.querySelector('#sidebarSearch');
 const homeScreen = document.querySelector('#homeScreen');
+const greeting = document.querySelector('#greeting');
 const chatScreen = document.querySelector('#chatScreen');
 const chatMessages = document.querySelector('#chatMessages');
 const chatForm = document.querySelector('#chatForm');
@@ -26,7 +27,6 @@ const modelMenu = document.querySelector('#modelMenu');
 const selectedModel = document.querySelector('#selectedModel');
 const selectedModelLogo = document.querySelector('#selectedModelLogo');
 const modelOptions = document.querySelectorAll('.model-option');
-const suggestionCards = document.querySelectorAll('.suggestion-card');
 const windowCredits = document.querySelector('#windowCredits');
 const weekCredits = document.querySelector('#weekCredits');
 let conversationVersion = 0;
@@ -53,6 +53,7 @@ function setView(view) {
   chatScreen.classList.toggle('is-active', !isHome);
   homeScreen.setAttribute('aria-hidden', String(!isHome));
   chatScreen.setAttribute('aria-hidden', String(isHome));
+  if (isHome) updateGreeting();
   scrollToBottom();
 }
 
@@ -69,6 +70,22 @@ function setDesktopTab(activeTab) {
     tab.setAttribute('aria-selected', String(isActive));
   });
 }
+
+function updateGreeting() {
+  const hour = new Date().getHours();
+  if (hour < 6) {
+    greeting.textContent = 'Discussion nocturne ? Allons-y !';
+  } else if (hour < 12) {
+    greeting.textContent = 'Une idée pour ce matin ? On y va !';
+  } else if (hour < 18) {
+    greeting.textContent = 'Pause pour échanger ? Allons-y !';
+  } else {
+    greeting.textContent = 'On discute de ta journée ? On y va !';
+  }
+}
+
+updateGreeting();
+setInterval(updateGreeting, 60000);
 
 function updateSendState() {
   sendButton.disabled = isResponding || (!messageInput.value.trim() && attachments.length === 0);
@@ -282,13 +299,6 @@ sidebarSearch.addEventListener('input', () => {
   });
   empty.hidden = visible > 0 || !query;
   empty.textContent = query ? 'Aucun résultat.' : 'Vos conversations apparaîtront ici.';
-});
-suggestionCards.forEach((card) => {
-  card.addEventListener('click', () => {
-    messageInput.value = card.dataset.prompt;
-    resizeInput();
-    messageInput.focus();
-  });
 });
 addButton.addEventListener('click', () => fileInput.click());
 microphoneButton.addEventListener('click', toggleVoiceRecognition);

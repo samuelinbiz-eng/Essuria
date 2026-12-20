@@ -140,29 +140,8 @@ textarea:focus-visible {
 }
 
 .home-content {
-  max-width: 340px;
-  margin-top: -7vh;
-}
-
-.home-logo {
-  width: 58px;
-  height: 58px;
-  margin: 0 auto 14px;
-  color: var(--text);
-}
-
-.home-logo svg {
-  width: 100%;
-  height: 100%;
-}
-
-.brand-name {
-  margin: 0 0 26px;
-  color: #6f6f69;
-  font-size: 14.4px;
-  font-weight: 700;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
+  max-width: 760px;
+  margin-top: 0;
 }
 
 .home-screen h1 {
@@ -172,14 +151,6 @@ textarea:focus-visible {
   font-weight: 400;
   letter-spacing: -0.02em;
   line-height: 1.12;
-}
-
-.home-subtitle {
-  max-width: 280px;
-  margin: 16px auto 0;
-  color: var(--muted);
-  font-size: 15.6px;
-  line-height: 1.6;
 }
 
 .chat-screen {
@@ -605,7 +576,6 @@ textarea:focus-visible {
 
 .desktop-sidebar,
 .desktop-aside,
-.home-suggestions,
 .topbar-context {
   display: none;
 }
@@ -614,44 +584,6 @@ textarea:focus-visible {
   color: var(--muted);
   font-size: 14.4px;
   font-weight: 600;
-}
-
-.home-suggestions {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 36px;
-}
-
-.suggestion-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 16px 18px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--text);
-  text-align: left;
-  box-shadow: none;
-  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
-}
-
-.suggestion-card:hover {
-  transform: translateY(-2px);
-  border-color: #cfcfc9;
-  box-shadow: none;
-}
-
-.suggestion-card span {
-  font-size: 16.8px;
-  font-weight: 600;
-}
-
-.suggestion-card small {
-  color: var(--muted);
-  font-size: 14.4px;
-  line-height: 1.5;
 }
 
 .desktop-sidebar {
@@ -960,15 +892,6 @@ textarea:focus-visible {
 
   .home-screen h1 {
     font-size: clamp(50.4px, 5vw, 69.6px);
-  }
-
-  .home-subtitle {
-    max-width: 440px;
-    font-size: 18px;
-  }
-
-  .home-suggestions {
-    display: grid;
   }
 
   .chat-screen {
@@ -1489,7 +1412,6 @@ button,
 .topbar,
 .composer,
 .model-menu,
-.suggestion-card,
 .desktop-sidebar,
 .desktop-profile,
 .desktop-plan-card,
@@ -1528,21 +1450,8 @@ textarea {
 .desktop-aside,
 .aside-card,
 .desktop-plan-card,
-.auth-dialog[open],
-.suggestion-card {
+.auth-dialog[open] {
   animation: essuria-fade-up 0.35s ease backwards;
-}
-
-.home-suggestions .suggestion-card:nth-child(2) {
-  animation-delay: 0.06s;
-}
-
-.home-suggestions .suggestion-card:nth-child(3) {
-  animation-delay: 0.12s;
-}
-
-.home-suggestions .suggestion-card:nth-child(4) {
-  animation-delay: 0.18s;
 }
 
 .side-menu.is-open {
