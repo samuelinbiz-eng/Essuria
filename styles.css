@@ -1481,12 +1481,156 @@ button,
   border-width: 0;
 }
 
+button {
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: translateY(0) scale(0.97);
+}
+
+input,
+textarea {
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.screen.is-active,
+.home-content,
+.chat-messages,
+.composer,
+.topbar,
+.composer-area,
+.desktop-sidebar,
+.desktop-aside,
+.aside-card,
+.desktop-plan-card,
+.auth-dialog[open],
+.suggestion-card {
+  animation: essuria-fade-up 0.35s ease backwards;
+}
+
+.home-suggestions .suggestion-card:nth-child(2) {
+  animation-delay: 0.06s;
+}
+
+.home-suggestions .suggestion-card:nth-child(3) {
+  animation-delay: 0.12s;
+}
+
+.home-suggestions .suggestion-card:nth-child(4) {
+  animation-delay: 0.18s;
+}
+
+.side-menu.is-open {
+  animation: essuria-menu-in 0.28s ease backwards;
+}
+
+.model-menu:not([hidden]) {
+  animation: essuria-model-in 0.2s ease backwards;
+}
+
+.message.user {
+  animation: essuria-message-user 0.25s ease backwards;
+}
+
+.message.assistant {
+  animation: essuria-message-assistant 0.25s ease backwards;
+}
+
+.attachment-chip {
+  animation: essuria-scale-in 0.22s ease backwards;
+}
+
+.auth-form.is-profile {
+  animation: essuria-fade-in 0.25s ease backwards;
+}
+
+@keyframes essuria-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes essuria-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes essuria-menu-in {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes essuria-model-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@keyframes essuria-message-user {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes essuria-message-assistant {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes essuria-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
