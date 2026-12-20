@@ -8,6 +8,7 @@ const sampleChatButton = document.querySelector('#sampleChatButton');
 const planButton = document.querySelector('#planButton');
 const upgradeButton = document.querySelector('#upgradeButton');
 const desktopNewChatButton = document.querySelector('#desktopNewChatButton');
+const desktopSampleButton = document.querySelector('#desktopSampleButton');
 const desktopUpgradeButton = document.querySelector('#desktopUpgradeButton');
 const sidebarSearch = document.querySelector('#sidebarSearch');
 const homeScreen = document.querySelector('#homeScreen');
@@ -285,10 +286,11 @@ sampleChatButton.addEventListener('click', () => {
 planButton.addEventListener('click', () => showComposerMessage('Les abonnements seront disponibles au lancement des paiements.'));
 upgradeButton.addEventListener('click', () => showComposerMessage('Les abonnements seront disponibles au lancement des paiements.'));
 desktopNewChatButton.addEventListener('click', resetConversation);
+desktopSampleButton.addEventListener('click', loadSampleConversation);
 sidebarSearch.addEventListener('input', () => {
   const query = sidebarSearch.value.trim().toLowerCase();
-  const items = document.querySelectorAll('.workspace-item');
-  const empty = document.querySelector('.workspace-empty');
+  const items = document.querySelectorAll('.history-item');
+  const empty = document.querySelector('.history-empty');
   let visible = 0;
   items.forEach((item) => {
     const matches = item.textContent.toLowerCase().includes(query);
@@ -296,30 +298,7 @@ sidebarSearch.addEventListener('input', () => {
     if (matches) visible += 1;
   });
   empty.hidden = visible > 0 || !query;
-  empty.textContent = 'Aucun résultat.';
-});
-
-document.querySelectorAll('.sidebar-tab').forEach((tab) => {
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('.sidebar-tab').forEach((item) => {
-      const active = item === tab;
-      item.classList.toggle('is-active', active);
-      item.setAttribute('aria-selected', String(active));
-    });
-    if (tab.dataset.tab === 'chat') {
-      setView('home');
-    } else {
-      showComposerMessage(`${tab.dataset.tab} sera disponible prochainement.`);
-    }
-  });
-});
-
-document.querySelectorAll('.sidebar-menu-item').forEach((item) => {
-  item.addEventListener('click', () => showComposerMessage(`${item.dataset.label} sera disponible prochainement.`));
-});
-
-document.querySelectorAll('.workspace-item').forEach((item) => {
-  item.addEventListener('click', () => showComposerMessage(`${item.dataset.workspace} sera disponible prochainement.`));
+  empty.textContent = query ? 'Aucun résultat.' : 'Vos conversations apparaîtront ici.';
 });
 desktopUpgradeButton.addEventListener('click', () => showComposerMessage('Les abonnements seront disponibles au lancement des paiements.'));
 suggestionCards.forEach((card) => {

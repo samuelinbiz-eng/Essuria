@@ -7,7 +7,7 @@ Essuria centralise l’accès à différentes intelligences artificielles dans u
 ## Prototype d’interface
 
 - Écrans Accueil et Conversation inspirés de la maquette fournie
-- Interface dédiée PC avec sidebar SaaS de 260 px, onglets, recherche, menu et workspaces
+- Interface dédiée PC avec sidebar SaaS de 260 px, nouveau chat, recherche, conversations, formule et profil
 - Suggestions et panneau des quotas/modèles
 - Design mobile responsive, fond ivoire et cartes blanches arrondies
 - Menu latéral, sélecteur de modèle et conversation d’exemple
