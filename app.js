@@ -29,6 +29,7 @@ const modelMenu = document.querySelector('#modelMenu');
 const selectedModel = document.querySelector('#selectedModel');
 const selectedModelLogo = document.querySelector('#selectedModelLogo');
 let modelOptions = [];
+let modelProviderButtons = [];
 const windowCredits = document.querySelector('#windowCredits');
 const weekCredits = document.querySelector('#weekCredits');
 const planEyebrow = document.querySelector('#planEyebrow');
@@ -118,6 +119,7 @@ function renderModelOptions() {
     option.dataset.model = model.label;
     option.dataset.modelId = model.id;
     option.dataset.provider = model.provider;
+    option.dataset.plan = model.plan;
     const available = isModelAvailable(model);
     option.disabled = !available;
     option.setAttribute('aria-disabled', String(!available));
@@ -154,21 +156,78 @@ function renderModelOptions() {
     if (!groups.has(provider)) groups.set(provider, []);
     groups.get(provider).push(option);
   });
-  const groupElements = [...groups.entries()]
+  modelProviderButtons = [...groups.entries()]
     .sort(([providerA], [providerB]) => providerA.localeCompare(providerB, 'fr'))
     .map(([provider, options]) => {
-      options.sort((a, b) => a.dataset.model.localeCompare(b.dataset.model, 'fr'));
-      const group = document.createElement('div');
-      group.className = 'model-group';
-      group.setAttribute('role', 'group');
-      group.setAttribute('aria-label', provider);
-      const title = document.createElement('div');
-      title.className = 'model-group-title';
-      title.textContent = provider;
-      group.append(title, ...options);
-      return group;
+      const providerModel = MODEL_CATALOG.find((model) => model.provider === provider);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'model-provider-button';
+      button.dataset.provider = provider;
+      if (providerModel.logo) {
+        const logo = document.createElement('img');
+        logo.className = 'model-logo';
+        logo.src = providerModel.logo;
+        logo.alt = '';
+        button.append(logo);
+      } else {
+        const mark = document.createElement('span');
+        mark.className = 'model-provider-mark';
+        mark.textContent = providerModel.provider.charAt(0);
+        mark.setAttribute('aria-hidden', 'true');
+        button.append(mark);
+      }
+      const name = document.createElement('span');
+      name.className = 'model-provider-name';
+      name.textContent = provider;
+      const count = document.createElement('small');
+      count.textContent = `${options.length} modèle${options.length > 1 ? 's' : ''}`;
+      const arrow = document.createElement('span');
+      arrow.className = 'model-provider-arrow';
+      arrow.textContent = '›';
+      arrow.setAttribute('aria-hidden', 'true');
+      button.append(name, count, arrow);
+      button.addEventListener('click', (event) => {
+        event.stopPropagation();
+        openModelProvider(provider);
+      });
+      return button;
     });
-  modelMenu.replaceChildren(...groupElements);
+  renderModelProviderList();
+}
+
+function renderModelProviderList() {
+  const list = document.createElement('div');
+  list.className = 'model-provider-list';
+  list.append(...modelProviderButtons);
+  modelMenu.replaceChildren(list);
+}
+
+function openModelProvider(provider) {
+  const options = modelOptions
+    .filter((option) => option.dataset.provider === provider)
+    .sort((a, b) => PLAN_RANK[a.dataset.plan] - PLAN_RANK[b.dataset.plan] || a.dataset.model.localeCompare(b.dataset.model, 'fr'));
+  const panel = document.createElement('div');
+  panel.className = 'model-provider-panel';
+  const header = document.createElement('div');
+  header.className = 'model-provider-panel-header';
+  const backButton = document.createElement('button');
+  backButton.type = 'button';
+  backButton.className = 'model-back-button';
+  backButton.textContent = '← Entreprises';
+  backButton.addEventListener('click', (event) => {
+    event.stopPropagation();
+    renderModelProviderList();
+  });
+  const title = document.createElement('strong');
+  title.className = 'model-provider-title';
+  title.textContent = provider;
+  header.append(backButton, title);
+  const list = document.createElement('div');
+  list.className = 'model-provider-models';
+  list.append(...options);
+  panel.append(header, list);
+  modelMenu.replaceChildren(panel);
 }
 
 function renderPlanDetails() {
@@ -1002,7 +1061,9 @@ fileInput.addEventListener('change', handleFiles);
 
 modelButton.addEventListener('click', (event) => {
   event.stopPropagation();
-  setModelMenu(modelMenu.hidden);
+  const open = modelMenu.hidden;
+  setModelMenu(open);
+  if (open) renderModelProviderList();
 });
 
 chatMessages.addEventListener('click', (event) => {
