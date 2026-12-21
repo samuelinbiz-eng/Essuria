@@ -2095,26 +2095,36 @@ textarea {
   margin-top: auto;
 }
 
-.model-provider-list,
+.model-provider-list {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 2px;
+  overflow-x: auto;
+}
+
 .model-provider-models {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
   width: 100%;
 }
 
 .model-provider-button {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 52px;
-  padding: 12px;
+  justify-content: center;
+  flex: 0 0 40px;
+  width: 40px;
+  min-height: 40px;
+  padding: 8px;
   border: 0;
   border-radius: 8px;
   background: transparent;
   color: var(--text);
-  text-align: left;
 }
 
 .model-provider-button:hover {
@@ -2128,21 +2138,9 @@ textarea {
   flex: 0 0 auto;
 }
 
-.model-provider-name {
-  flex: 1;
-  min-width: 0;
-  font-weight: 600;
-}
-
-.model-provider-button small {
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.model-provider-arrow {
-  color: var(--muted);
-  font-size: 22px;
-  line-height: 1;
+.model-provider-mark svg {
+  width: 16px;
+  height: 16px;
 }
 
 .model-provider-panel {
@@ -2150,12 +2148,12 @@ textarea {
   flex-direction: column;
   gap: 10px;
   width: 100%;
-  min-height: min(420px, 60dvh);
 }
 
 .model-provider-panel-header {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
   width: 100%;
 }
@@ -2177,13 +2175,10 @@ textarea {
   font-size: 16px;
 }
 
-.model-provider-models {
-  gap: 2px;
-}
-
 .model-menu {
-  width: min(320px, calc(100vw - 32px));
-  max-height: min(420px, 60dvh);
+  width: min(560px, calc(100vw - 32px));
+  height: auto;
+  max-height: calc(100dvh - 32px);
   overflow-y: auto;
 }
 

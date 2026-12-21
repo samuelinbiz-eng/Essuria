@@ -158,7 +158,7 @@ function renderModelOptions() {
   });
   modelProviderButtons = [...groups.entries()]
     .sort(([providerA], [providerB]) => providerA.localeCompare(providerB, 'fr'))
-    .map(([provider, options]) => {
+    .map(([provider]) => {
       const providerModel = MODEL_CATALOG.find((model) => model.provider === provider);
       const button = document.createElement('button');
       button.type = 'button';
@@ -173,20 +173,12 @@ function renderModelOptions() {
       } else {
         const mark = document.createElement('span');
         mark.className = 'model-provider-mark';
-        mark.textContent = providerModel.provider.charAt(0);
+        mark.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c2.8 14.2 11.8 23.2 26 26-14.2 2.8-23.2 11.8-26 26C29.2 43.8 20.2 34.8 6 32 20.2 29.2 29.2 20.2 32 6Z" fill="currentColor"/></svg>';
         mark.setAttribute('aria-hidden', 'true');
         button.append(mark);
       }
-      const name = document.createElement('span');
-      name.className = 'model-provider-name';
-      name.textContent = provider;
-      const count = document.createElement('small');
-      count.textContent = `${options.length} modèle${options.length > 1 ? 's' : ''}`;
-      const arrow = document.createElement('span');
-      arrow.className = 'model-provider-arrow';
-      arrow.textContent = '›';
-      arrow.setAttribute('aria-hidden', 'true');
-      button.append(name, count, arrow);
+      button.setAttribute('aria-label', provider);
+      button.title = provider;
       button.addEventListener('click', (event) => {
         event.stopPropagation();
         openModelProvider(provider);
@@ -223,10 +215,13 @@ function openModelProvider(provider) {
   title.className = 'model-provider-title';
   title.textContent = provider;
   header.append(backButton, title);
+  const providerList = document.createElement('div');
+  providerList.className = 'model-provider-list';
+  providerList.append(...modelProviderButtons);
   const list = document.createElement('div');
   list.className = 'model-provider-models';
   list.append(...options);
-  panel.append(header, list);
+  panel.append(header, providerList, list);
   modelMenu.replaceChildren(panel);
 }
 
