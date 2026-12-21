@@ -2209,6 +2209,37 @@ textarea {
   height: 22px;
 }
 
+.model-option small {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+#desktopPlanCard[data-plan="standard"],
+#planModelsCard[data-plan="standard"],
+.model-option small[data-plan="standard"] {
+  background: #93c5fd;
+  color: #1e3a8a;
+}
+
+#desktopPlanCard[data-plan="pro"],
+#planModelsCard[data-plan="pro"],
+.model-option small[data-plan="pro"] {
+  background: #fcd34d;
+  color: #78350f;
+}
+
+#desktopPlanCard[data-plan="premium"],
+#planModelsCard[data-plan="premium"],
+.model-option small[data-plan="premium"] {
+  background: #d8b4fe;
+  color: #581c87;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

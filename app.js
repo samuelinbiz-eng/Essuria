@@ -38,6 +38,8 @@ const includedModels = document.querySelector('#includedModels');
 const trialEndsAtElement = document.querySelector('#trialEndsAt');
 const desktopPlanName = document.querySelector('#desktopPlanName');
 const desktopPlanDescription = document.querySelector('#desktopPlanDescription');
+const desktopPlanCard = document.querySelector('#desktopPlanCard');
+const planModelsCard = document.querySelector('#planModelsCard');
 let conversationVersion = 0;
 let isResponding = false;
 let selectedModelId = 'claude-haiku-5-5';
@@ -153,11 +155,14 @@ function renderModelOptions() {
     const name = document.createElement('span');
     name.textContent = model.label;
     label.append(name);
-    const detail = document.createElement('small');
-    detail.textContent = available
-      ? `${model.rate} crédit${model.rate > 1 ? 's' : ''}/token`
-      : PLAN_LABELS[model.plan];
-    option.append(label, detail);
+    if (available) {
+      option.append(label);
+    } else {
+      const detail = document.createElement('small');
+      detail.setAttribute('data-plan', model.plan);
+      detail.textContent = PLAN_LABELS[model.plan];
+      option.append(label, detail);
+    }
     option.addEventListener('click', () => selectModel(option));
     return option;
   });
@@ -244,14 +249,14 @@ function renderPlanDetails() {
     const trialLabel = currentPlan === 'gratuit' ? 'Essai de 14 jours · ' : '';
     desktopPlanDescription.textContent = `${trialLabel}${PLAN_QUOTA_LABELS[currentPlan]}`;
   }
+  if (desktopPlanCard) desktopPlanCard.setAttribute('data-plan', currentPlan);
+  if (planModelsCard) planModelsCard.setAttribute('data-plan', currentPlan);
   if (!includedModels) return;
   includedModels.replaceChildren(...MODEL_CATALOG.filter(isModelAvailable).map((model) => {
     const item = document.createElement('li');
     const name = document.createElement('span');
     name.textContent = model.label;
-    const rate = document.createElement('small');
-    rate.textContent = `${model.rate} crédit${model.rate > 1 ? 's' : ''}/token`;
-    item.append(name, rate);
+    item.append(name);
     return item;
   }));
 }
