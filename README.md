@@ -60,7 +60,7 @@ L’interface statique est servie depuis `index.html` et les fonctions serverles
 - `GET /api/auth` retourne l’utilisateur Firebase authentifié.
 - `GET /api/credits?plan=gratuit` retourne les crédits restants.
 - `POST /api/credits/check` valide une réservation sans la persister.
-- `POST /api/chat` authentifie l’utilisateur, réserve les crédits, appelle le fournisseur IA, puis règle ou rembourse les crédits.
+- `POST /api/chat` authentifie l’utilisateur, réserve les crédits, appelle le fournisseur IA, puis règle ou rembourse les crédits. Les réponses JSON structurées sont converties en texte lisible avant stockage et affichage.
 - `POST /api/report` authentifie l’utilisateur et enregistre un prompt/une réponse dans Firestore.
 
 Pour le fournisseur IA compatible OpenAI, configurez sur Vercel :

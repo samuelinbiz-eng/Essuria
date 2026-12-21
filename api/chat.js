@@ -5,6 +5,7 @@ const { callAIProvider, GROQ_MODEL_ID } = require('../server/aiProvider');
 const { PLANS } = require('../server/creditRules');
 const { normalizeChatInput, estimateInputTokens } = require('../server/chatUtils');
 const { SYSTEM_PROMPT } = require('../server/systemPrompt');
+const { normalizeAssistantContent } = require('../responseUtils');
 const { getCreditHttpError } = require('../server/creditHttp');
 const { sendJson, parseJsonBody } = require('../server/apiUtils');
 
@@ -116,7 +117,7 @@ function createChatHandler({ authenticateRequest: authenticate, getCreditCounter
       } catch {}
     }
     return sendJson(res, 200, {
-      message: result.content,
+      message: normalizeAssistantContent(result.content),
       usage: result.usage,
       remaining,
     });

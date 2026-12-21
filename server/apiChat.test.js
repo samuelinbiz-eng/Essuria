@@ -50,7 +50,7 @@ test('api/chat réserve puis règle les crédits après la réponse IA', async (
     getCreditCounter: () => createCounter(calls),
     callAIProvider: async ({ messages }) => {
       providerMessages = messages;
-      return { content: 'Bonjour !', usage: { inputTokens: 10, outputTokens: 5 } };
+      return { content: JSON.stringify({ analysis: { summary: 'Bonjour !' } }), usage: { inputTokens: 10, outputTokens: 5 } };
     },
   });
   const res = createResponse();

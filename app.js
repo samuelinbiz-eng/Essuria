@@ -461,7 +461,14 @@ function loadConversations() {
     if (stored !== null) {
       const parsed = JSON.parse(stored);
       if (Array.isArray(parsed)) {
-        return parsed.filter((conversation) => conversation && typeof conversation.id === 'string' && Array.isArray(conversation.messages));
+        return parsed
+          .filter((conversation) => conversation && typeof conversation.id === 'string' && Array.isArray(conversation.messages))
+          .map((conversation) => ({
+            ...conversation,
+            messages: conversation.messages.map((message) => message?.role === 'assistant'
+              ? { ...message, content: normalizeAssistantContent(message.content) }
+              : message),
+          }));
       }
     }
   } catch {}
@@ -828,8 +835,9 @@ function createAssistantMessage(text, prompt, attachments, model, conversationId
   const paragraph = document.createElement('p');
   article.className = 'message assistant';
   paragraph.className = 'assistant-text message-text';
-  paragraph.textContent = text;
-  const metadata = { prompt, attachments, model, response: text, conversationId, messageIndex };
+  const normalizedText = normalizeAssistantContent(text);
+  paragraph.textContent = normalizedText;
+  const metadata = { prompt, attachments, model, response: normalizedText, conversationId, messageIndex };
   messageMetadata.set(article, metadata);
   const copyButton = createIconButton('Copier la réponse', 'copy', () => copyText(metadata.response));
   const regenerateButton = createIconButton('Recommencer la réponse', 'regenerate', () => regenerateAssistantMessage(article));
@@ -988,22 +996,23 @@ async function sendChatMessage(text, currentAttachments, token, version, replace
     const error = new Error(data.error || 'Erreur du service IA');
     throw error;
   }
+  const message = normalizeAssistantContent(data.message);
   if (version !== conversationVersion || conversationId !== activeConversationId) return;
   const conversation = getConversation(conversationId);
   if (!conversation || (replaceArticle && !replaceMetadata)) return;
   if (replaceMetadata) {
     const messageIndex = replaceMetadata.messageIndex;
     if (!conversation.messages[messageIndex]) return;
-    conversation.messages[messageIndex] = { role: 'assistant', content: data.message, model };
+    conversation.messages[messageIndex] = { role: 'assistant', content: message, model };
     touchConversation(conversation);
     saveConversations();
-    replaceArticle.replaceWith(createAssistantMessage(data.message, replaceMetadata.prompt, replaceMetadata.attachments, model, conversationId, messageIndex));
+    replaceArticle.replaceWith(createAssistantMessage(message, replaceMetadata.prompt, replaceMetadata.attachments, model, conversationId, messageIndex));
   } else {
     const messageIndex = conversation.messages.length;
-    conversation.messages.push({ role: 'assistant', content: data.message, model });
+    conversation.messages.push({ role: 'assistant', content: message, model });
     touchConversation(conversation);
     saveConversations();
-    appendAssistantText(data.message, text, currentAttachments, model, conversationId, messageIndex);
+    appendAssistantText(message, text, currentAttachments, model, conversationId, messageIndex);
   }
   renderConversationLists();
   updateQuotaDisplay(data.remaining);
