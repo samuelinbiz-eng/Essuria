@@ -4,6 +4,7 @@ const { createFirestoreCreditCounter } = require('../server/firestoreCreditCount
 const { callAIProvider } = require('../server/aiProvider');
 const { PLANS } = require('../server/creditRules');
 const { normalizeChatInput, estimateInputTokens } = require('../server/chatUtils');
+const { SYSTEM_PROMPT } = require('../server/systemPrompt');
 const { getCreditHttpError } = require('../server/creditHttp');
 const { sendJson, parseJsonBody } = require('../server/apiUtils');
 
@@ -40,7 +41,10 @@ function createChatHandler({ authenticateRequest: authenticate, getCreditCounter
     if (useSearch) return sendJson(res, 400, { error: 'Recherche web non implémentée' });
     let providerMessages;
     try {
-      providerMessages = normalizeChatInput({ messages, attachments });
+      providerMessages = [
+        { role: 'system', content: SYSTEM_PROMPT },
+        ...normalizeChatInput({ messages, attachments }),
+      ];
     } catch (error) {
       return sendJson(res, 400, { error: error.message });
     }

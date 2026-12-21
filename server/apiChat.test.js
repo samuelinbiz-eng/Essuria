@@ -44,10 +44,14 @@ function createCounter(calls) {
 
 test('api/chat réserve puis règle les crédits après la réponse IA', async () => {
   const calls = { reserve: [], settle: [], remaining: [] };
+  let providerMessages;
   const handler = createChatHandler({
     authenticateRequest: async () => ({ uid: 'user-1' }),
     getCreditCounter: () => createCounter(calls),
-    callAIProvider: async () => ({ content: 'Bonjour !', usage: { inputTokens: 10, outputTokens: 5 } }),
+    callAIProvider: async ({ messages }) => {
+      providerMessages = messages;
+      return { content: 'Bonjour !', usage: { inputTokens: 10, outputTokens: 5 } };
+    },
   });
   const res = createResponse();
   await handler(createRequest({
@@ -62,6 +66,8 @@ test('api/chat réserve puis règle les crédits après la réponse IA', async (
   assert.equal(calls.reserve.length, 1);
   assert.equal(calls.reserve[0].userId, 'user-1');
   assert.ok(calls.reserve[0].inputTokens > 0);
+  assert.deepEqual(providerMessages.map((message) => message.role), ['system', 'user']);
+  assert.match(providerMessages[0].content, /Format de sortie obligatoire/);
   assert.equal(calls.settle.length, 1);
   assert.deepEqual(calls.settle[0].details, { inputTokens: 10, outputTokens: 5 });
 });

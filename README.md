@@ -68,6 +68,7 @@ Pour le fournisseur IA compatible OpenAI, configurez sur Vercel :
 - `AI_API_KEY`
 - `AI_BASE_URL` (optionnel, valeur par défaut OpenAI)
 - `AI_MODEL_MAP` : JSON associant les identifiants Essuria aux modèles du fournisseur ; chaque modèle utilisé doit avoir sa correspondance.
+- Le prompt système est défini dans `server/systemPrompt.js` et ajouté côté serveur à chaque requête `/api/chat`.
 
 Pour déployer avec la CLI Vercel :
 
