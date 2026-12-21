@@ -253,29 +253,19 @@ test('api/chat refuse le Groq invité sans clé et les autres modèles sans comp
   assert.equal(providerCalls, 0);
 });
 
-test('api/chat exécute l’analyse d’une pièce jointe avec un nouvel appel', async () => {
+test('api/chat transmet une pièce jointe directement sans appel d’outil', async () => {
   const calls = { reserve: [], settle: [], remaining: [] };
   let providerCalls = 0;
-  let secondMessages;
+  let providerMessages;
+  let providerTools;
   const handler = createChatHandler({
     authenticateRequest: async () => ({ uid: 'user-1' }),
     getCreditCounter: () => createCounter(calls),
     callAIProvider: async ({ messages, tools }) => {
       providerCalls += 1;
-      if (providerCalls === 1) {
-        assert.equal(tools.length, 1);
-        return {
-          content: '',
-          toolCalls: [{
-            id: 'call-1',
-            type: 'function',
-            function: { name: 'analyze_file', arguments: JSON.stringify({ file_name: 'notes.txt' }) },
-          }],
-          usage: { inputTokens: 1, outputTokens: 1 },
-        };
-      }
-      secondMessages = messages;
-      return { content: 'Résumé du fichier', toolCalls: [], usage: { inputTokens: 1, outputTokens: 1 } };
+      providerMessages = messages;
+      providerTools = tools;
+      return { content: 'Résumé du fichier', usage: { inputTokens: 1, outputTokens: 1 } };
     },
   });
   const res = createResponse();
@@ -286,7 +276,37 @@ test('api/chat exécute l’analyse d’une pièce jointe avec un nouvel appel',
     attachments: [{ name: 'notes.txt', type: 'text/plain', content: 'Contenu du fichier' }],
   }), res);
   assert.equal(res.statusCode, 200);
-  assert.equal(providerCalls, 2);
-  assert.equal(secondMessages.at(-1).role, 'tool');
+  assert.equal(providerCalls, 1);
+  assert.equal(providerTools, undefined);
+  assert.match(providerMessages.at(-1).content, /Contenu du fichier/);
   assert.equal(JSON.parse(res.body).message, 'Résumé du fichier');
+});
+
+test('api/chat retourne uniquement les opérations de fichiers valides', async () => {
+  const calls = { reserve: [], settle: [], remaining: [] };
+  const handler = createChatHandler({
+    authenticateRequest: async () => ({ uid: 'user-1' }),
+    getCreditCounter: () => createCounter(calls),
+    callAIProvider: async () => ({
+      content: JSON.stringify({
+        analysis: { summary: 'Fichier créé' },
+        operations: [
+          { action: 'create', path: 'src/app.js', content: 'console.log(1);' },
+          { action: 'update', path: '../secret.txt', patches: [{ find: 'a', replace: 'b' }] },
+        ],
+      }),
+      usage: { inputTokens: 1, outputTokens: 1 },
+    }),
+  });
+  const res = createResponse();
+  await handler(createRequest({
+    plan: 'gratuit',
+    model: 'claude-haiku-5-5',
+    messages: [{ role: 'user', content: 'Crée le fichier' }],
+  }), res);
+  const payload = JSON.parse(res.body);
+  assert.equal(res.statusCode, 200);
+  assert.equal(payload.message, 'Fichier créé');
+  assert.equal(payload.fileOperations.length, 1);
+  assert.equal(payload.fileOperations[0].path, 'src/app.js');
 });

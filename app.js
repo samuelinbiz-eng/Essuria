@@ -672,7 +672,7 @@ function openConversation(id) {
       appendUserMessage(message.content, message.attachments || [], message.content, id, index);
     } else {
       const previousUser = conversation.messages.slice(0, index).reverse().find((item) => item.role === 'user');
-      appendAssistantText(message.content, previousUser?.content || '', previousUser?.attachments || [], message.model || selectedModelId, id, index);
+      appendAssistantText(message.content, previousUser?.content || '', previousUser?.attachments || [], message.model || selectedModelId, id, index, message.fileOperations || [], message.fileErrors || []);
     }
   });
   setMenu(false);
@@ -926,24 +926,30 @@ function appendUserMessage(text, attachments = [], prompt = text, conversationId
   return article;
 }
 
-function createAssistantMessage(text, prompt, attachments, model, conversationId = activeConversationId, messageIndex = -1) {
+function createAssistantMessage(text, prompt, attachments, model, conversationId = activeConversationId, messageIndex = -1, fileOperations = [], fileErrors = []) {
+  fileOperations = Array.isArray(fileOperations) ? fileOperations : [];
+  fileErrors = Array.isArray(fileErrors) ? fileErrors : [];
   const article = document.createElement('article');
   const paragraph = document.createElement('div');
   article.className = 'message assistant';
   paragraph.className = 'assistant-text message-text markdown-body';
   const normalizedText = normalizeAssistantContent(text);
   paragraph.innerHTML = renderMarkdownContent(normalizedText);
-  const metadata = { prompt, attachments, model, response: normalizedText, conversationId, messageIndex };
+  const metadata = { prompt, attachments, model, response: normalizedText, conversationId, messageIndex, fileOperations, fileErrors };
   messageMetadata.set(article, metadata);
   const copyButton = createIconButton('Copier la réponse', 'copy', () => copyText(metadata.response));
   const regenerateButton = createIconButton('Recommencer la réponse', 'regenerate', () => regenerateAssistantMessage(article));
   const reportButton = createIconButton('Signaler la réponse', 'flag', () => reportAssistantMessage(article));
-  article.append(paragraph, createMessageActions(copyButton, regenerateButton, reportButton));
+  article.append(paragraph);
+  if (fileOperations.length && window.EssuriaWorkspace?.createOperationPreview) {
+    article.append(window.EssuriaWorkspace.createOperationPreview(fileOperations, fileErrors));
+  }
+  article.append(createMessageActions(copyButton, regenerateButton, reportButton));
   return article;
 }
 
-function appendAssistantText(text, prompt = '', attachments = [], model = selectedModelId, conversationId = activeConversationId, messageIndex = -1) {
-  const article = createAssistantMessage(text, prompt, attachments, model, conversationId, messageIndex);
+function appendAssistantText(text, prompt = '', attachments = [], model = selectedModelId, conversationId = activeConversationId, messageIndex = -1, fileOperations = [], fileErrors = []) {
+  const article = createAssistantMessage(text, prompt, attachments, model, conversationId, messageIndex, fileOperations, fileErrors);
   chatMessages.append(article);
   return article;
 }
@@ -1042,6 +1048,7 @@ async function handleFiles(event) {
     }
   }
   renderAttachments();
+  window.EssuriaWorkspace?.addAttachments(attachments);
 }
 
 function toggleVoiceRecognition() {
@@ -1105,7 +1112,9 @@ async function sendChatMessage(text, currentAttachments, token, version, replace
     plan: currentPlan,
     model,
     messages: buildChatHistory(conversationId, replaceMetadata, text),
-    attachments: currentAttachments.map(({ dataUrl, ...attachment }) => attachment),
+    attachments: window.EssuriaWorkspace?.getRequestAttachments
+      ? window.EssuriaWorkspace.getRequestAttachments(currentAttachments)
+      : currentAttachments.map(({ dataUrl, ...attachment }) => attachment),
     useSearch: false,
   };
   if (isGroqModel(model) && groqApiKey) {
@@ -1125,22 +1134,32 @@ async function sendChatMessage(text, currentAttachments, token, version, replace
     throw error;
   }
   const message = normalizeAssistantContent(data.message);
+  const fileOperations = Array.isArray(data.fileOperations) ? data.fileOperations : [];
   if (version !== conversationVersion || conversationId !== activeConversationId) return;
   const conversation = getConversation(conversationId);
   if (!conversation || (replaceArticle && !replaceMetadata)) return;
+  let fileErrors = [];
+  if (fileOperations.length && window.EssuriaWorkspace?.applyOperations) {
+    try {
+      const operationAttachments = replaceMetadata?.attachments || currentAttachments;
+      fileErrors = window.EssuriaWorkspace.applyOperations(fileOperations, operationAttachments).errors || [];
+    } catch {
+      fileErrors = ['Les opérations de fichiers n’ont pas pu être appliquées.'];
+    }
+  }
   if (replaceMetadata) {
     const messageIndex = replaceMetadata.messageIndex;
     if (!conversation.messages[messageIndex]) return;
-    conversation.messages[messageIndex] = { role: 'assistant', content: message, model };
+    conversation.messages[messageIndex] = { role: 'assistant', content: message, model, fileOperations, fileErrors };
     touchConversation(conversation);
     saveConversations();
-    replaceArticle.replaceWith(createAssistantMessage(message, replaceMetadata.prompt, replaceMetadata.attachments, model, conversationId, messageIndex));
+    replaceArticle.replaceWith(createAssistantMessage(message, replaceMetadata.prompt, replaceMetadata.attachments, model, conversationId, messageIndex, fileOperations, fileErrors));
   } else {
     const messageIndex = conversation.messages.length;
-    conversation.messages.push({ role: 'assistant', content: message, model });
+    conversation.messages.push({ role: 'assistant', content: message, model, fileOperations, fileErrors });
     touchConversation(conversation);
     saveConversations();
-    appendAssistantText(message, text, currentAttachments, model, conversationId, messageIndex);
+    appendAssistantText(message, text, currentAttachments, model, conversationId, messageIndex, fileOperations, fileErrors);
   }
   renderConversationLists();
   updateQuotaDisplay(data.remaining);

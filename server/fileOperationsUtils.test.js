@@ -1,0 +1,48 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { applyFileOperations, normalizeFilePath, parseFileOperations } = require('../fileOperationsUtils.js');
+
+test('parseFileOperations lit les opérations structurées et les blocs JSON', () => {
+  const content = '```json\n{"operations":[{"action":"create","path":"src/app.js","content":"console.log(1)"},{"action":"modify","path":"src/app.js","patches":[{"find":"1","replace":"2"}]}]}\n```';
+  const operations = parseFileOperations(content);
+  assert.equal(operations.length, 2);
+  assert.equal(operations[0].action, 'create');
+  assert.equal(operations[1].action, 'update');
+  assert.deepEqual(parseFileOperations('Bonjour'), []);
+});
+
+test('normalizeFilePath refuse les chemins absolus et la traversée de dossiers', () => {
+  assert.equal(normalizeFilePath('src/app.js'), 'src/app.js');
+  assert.equal(normalizeFilePath('../secret.txt'), null);
+  assert.equal(normalizeFilePath('/etc/passwd'), null);
+  assert.equal(normalizeFilePath('C:\\secret.txt'), null);
+  assert.equal(normalizeFilePath('src//app.js'), null);
+});
+
+test('applyFileOperations crée, modifie, transforme et supprime des fichiers locaux', () => {
+  const created = applyFileOperations([], [{ action: 'create', path: 'note.txt', content: 'Bonjour' }]);
+  assert.deepEqual(created.errors, []);
+  assert.equal(created.files[0].content, 'Bonjour');
+  const updated = applyFileOperations(created.files, [{ action: 'update', path: 'note.txt', patches: [{ find: 'Bonjour', replace: 'Salut' }] }]);
+  assert.equal(updated.files[0].content, 'Salut');
+  const transformed = applyFileOperations(updated.files, [{ action: 'transform', path: 'note.txt', content: 'Nouveau' }]);
+  assert.equal(transformed.files[0].content, 'Nouveau');
+  const deleted = applyFileOperations(transformed.files, [{ action: 'delete', path: 'note.txt' }]);
+  assert.equal(deleted.files.length, 0);
+});
+
+test('applyFileOperations protège les fichiers existants et signale les patches absents', () => {
+  const files = [{ path: 'note.txt', content: 'Bonjour' }];
+  const existing = applyFileOperations(files, [{ action: 'create', path: 'note.txt', content: 'Remplacement' }]);
+  assert.equal(existing.files[0].content, 'Bonjour');
+  assert.match(existing.errors[0], /existe déjà/);
+  const missing = applyFileOperations(files, [{ action: 'update', path: 'note.txt', patches: [{ find: 'Absent', replace: 'X' }] }]);
+  assert.equal(missing.files[0].content, 'Bonjour');
+  assert.match(missing.errors[0], /Patch introuvable/);
+  const emptyReplacement = applyFileOperations(files, [{ action: 'update', path: 'note.txt', patches: [{ find: 'Absent', replace: '' }] }]);
+  assert.match(emptyReplacement.errors[0], /Patch introuvable/);
+  const repeated = applyFileOperations(files, [{ action: 'update', path: 'note.txt', patches: [{ find: 'Bonjour', replace: 'Salut' }] }]);
+  const repeatedAgain = applyFileOperations(repeated.files, [{ action: 'update', path: 'note.txt', patches: [{ find: 'Bonjour', replace: 'Salut' }] }]);
+  assert.deepEqual(repeatedAgain.errors, []);
+  assert.equal(repeatedAgain.files[0].content, 'Salut');
+});

@@ -108,8 +108,7 @@ test('createAIProvider privilégie la clé Groq fournie pour la requête', async
   assert.equal(authorization, 'Bearer request-key');
 });
 
-test('createAIProvider transmet les outils et retourne tool_calls', async () => {
-  const tools = [{ type: 'function', function: { name: 'analyze_file' } }];
+test('createAIProvider n’envoie aucun outil et refuse une réponse sans contenu', async () => {
   let requestBody;
   const provider = createAIProvider({
     fetchImpl: async (url, options) => {
@@ -118,23 +117,13 @@ test('createAIProvider transmet les outils et retourne tool_calls', async () => 
         ok: true,
         status: 200,
         async json() {
-          return {
-            choices: [{
-              message: {
-                content: null,
-                tool_calls: [{ id: 'call-1', type: 'function', function: { name: 'analyze_file', arguments: '{}' } }],
-              },
-            }],
-            usage: { prompt_tokens: 2, output_tokens: 1 },
-          };
+          return { choices: [{ message: { content: null } }], usage: {} };
         },
       };
     },
     env: { AI_API_KEY: 'test-key', AI_MODEL_MAP: JSON.stringify({ 'claude-haiku-5-5': 'gpt-test' }) },
   });
-  const result = await provider({ model: 'claude-haiku-5-5', messages, maxOutput: 1000, tools });
-  assert.deepEqual(requestBody.tools, tools);
-  assert.equal(requestBody.tool_choice, 'auto');
-  assert.equal(result.content, '');
-  assert.equal(result.toolCalls.length, 1);
+  await assert.rejects(provider({ model: 'claude-haiku-5-5', messages, maxOutput: 1000 }), /Réponse du fournisseur IA invalide/);
+  assert.equal('tools' in requestBody, false);
+  assert.equal('tool_choice' in requestBody, false);
 });
