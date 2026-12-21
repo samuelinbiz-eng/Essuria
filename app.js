@@ -117,6 +117,7 @@ function renderModelOptions() {
     option.setAttribute('role', 'option');
     option.dataset.model = model.label;
     option.dataset.modelId = model.id;
+    option.dataset.provider = model.provider;
     const available = isModelAvailable(model);
     option.disabled = !available;
     option.setAttribute('aria-disabled', String(!available));
@@ -147,7 +148,27 @@ function renderModelOptions() {
     option.addEventListener('click', () => selectModel(option));
     return option;
   });
-  modelMenu.replaceChildren(...modelOptions);
+  const groups = new Map();
+  modelOptions.forEach((option) => {
+    const provider = option.dataset.provider;
+    if (!groups.has(provider)) groups.set(provider, []);
+    groups.get(provider).push(option);
+  });
+  const groupElements = [...groups.entries()]
+    .sort(([providerA], [providerB]) => providerA.localeCompare(providerB, 'fr'))
+    .map(([provider, options]) => {
+      options.sort((a, b) => a.dataset.model.localeCompare(b.dataset.model, 'fr'));
+      const group = document.createElement('div');
+      group.className = 'model-group';
+      group.setAttribute('role', 'group');
+      group.setAttribute('aria-label', provider);
+      const title = document.createElement('div');
+      title.className = 'model-group-title';
+      title.textContent = provider;
+      group.append(title, ...options);
+      return group;
+    });
+  modelMenu.replaceChildren(...groupElements);
 }
 
 function renderPlanDetails() {
