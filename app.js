@@ -41,6 +41,7 @@ const desktopPlanDescription = document.querySelector('#desktopPlanDescription')
 let conversationVersion = 0;
 let isResponding = false;
 let selectedModelId = 'claude-haiku-5-5';
+const selectedModelsByProvider = new Map();
 let attachments = [];
 let recognition = null;
 let currentPlan = 'gratuit';
@@ -106,6 +107,7 @@ function selectModel(option) {
     selectedModelLogo.hidden = true;
   }
   selectedModelId = model.id;
+  selectedModelsByProvider.set(model.provider, model.id);
   modelOptions.forEach((item) => item.setAttribute('aria-selected', String(item === option)));
   setModelMenu(false);
 }
@@ -181,7 +183,7 @@ function renderModelOptions() {
       button.title = provider;
       button.addEventListener('click', (event) => {
         event.stopPropagation();
-        openModelProvider(provider);
+        selectLastProviderModel(provider);
       });
       return button;
     });
@@ -195,34 +197,15 @@ function renderModelProviderList() {
   modelMenu.replaceChildren(list);
 }
 
-function openModelProvider(provider) {
-  const options = modelOptions
-    .filter((option) => option.dataset.provider === provider)
-    .sort((a, b) => PLAN_RANK[a.dataset.plan] - PLAN_RANK[b.dataset.plan] || a.dataset.model.localeCompare(b.dataset.model, 'fr'));
-  const panel = document.createElement('div');
-  panel.className = 'model-provider-panel';
-  const header = document.createElement('div');
-  header.className = 'model-provider-panel-header';
-  const backButton = document.createElement('button');
-  backButton.type = 'button';
-  backButton.className = 'model-back-button';
-  backButton.textContent = '← Entreprises';
-  backButton.addEventListener('click', (event) => {
-    event.stopPropagation();
-    renderModelProviderList();
-  });
-  const title = document.createElement('strong');
-  title.className = 'model-provider-title';
-  title.textContent = provider;
-  header.append(backButton, title);
-  const providerList = document.createElement('div');
-  providerList.className = 'model-provider-list';
-  providerList.append(...modelProviderButtons);
-  const list = document.createElement('div');
-  list.className = 'model-provider-models';
-  list.append(...options);
-  panel.append(header, providerList, list);
-  modelMenu.replaceChildren(panel);
+function selectLastProviderModel(provider) {
+  const providerModels = MODEL_CATALOG.filter((model) => model.provider === provider && isModelAvailable(model));
+  if (providerModels.length === 0) return;
+  const lastModelId = selectedModelsByProvider.get(provider);
+  const model = providerModels.find((item) => item.id === lastModelId)
+    || providerModels.find((item) => item.id === 'claude-haiku-5-5')
+    || providerModels[0];
+  const option = modelOptions.find((item) => item.dataset.modelId === model.id);
+  if (option) selectModel(option);
 }
 
 function renderPlanDetails() {
