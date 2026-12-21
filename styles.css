@@ -1169,8 +1169,8 @@ textarea:focus-visible {
 
 .auth-provider svg,
 .auth-provider img {
-  width: 24px;
-  height: 24px;
+  width: 18px;
+  height: 18px;
   flex: 0 0 auto;
   object-fit: contain;
 }
@@ -1768,7 +1768,7 @@ textarea {
 .app-shell:has(.settings-dialog[open]) .primary-column,
 .app-shell:has(.settings-dialog[open]) .desktop-sidebar,
 .app-shell:has(.settings-dialog[open]) .desktop-aside {
-  transform: scale(0.92);
+  transform: scale(0.96);
   pointer-events: none;
 }
 
@@ -2391,8 +2391,8 @@ textarea {
 
 .auth-provider svg,
 .auth-provider img {
-  width: 24px;
-  height: 24px;
+  width: 18px;
+  height: 18px;
   flex: 0 0 auto;
   object-fit: contain;
 }
