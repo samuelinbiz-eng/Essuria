@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="animations.css" />
     <script src="firebase-config.js"></script>
     <script src="responseUtils.js"></script>
+    <script src="markdownUtils.js"></script>
     <script src="app.js" defer></script>
     <script type="module" src="auth-client.js"></script>
   </head>
@@ -115,7 +116,7 @@
           <form class="composer" id="chatForm">
             <label class="sr-only" for="messageInput">Votre message</label>
             <textarea id="messageInput" rows="1" placeholder="Comment puis-je vous aider aujourd’hui ?" autocomplete="off"></textarea>
-            <input id="fileInput" type="file" accept=".txt,.md,.csv,.json,text/*,application/json" multiple hidden>
+            <input id="fileInput" type="file" accept=".txt,.md,.csv,.json,.png,.jpg,.jpeg,.gif,.webp,text/*,application/json,image/png,image/jpeg,image/gif,image/webp" multiple hidden>
             <div class="attachment-list" id="attachmentList" aria-live="polite"></div>
             <div class="composer-actions">
               <button class="icon-button" id="addButton" type="button" aria-label="Ajouter un fichier"><svg

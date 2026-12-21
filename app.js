@@ -478,7 +478,11 @@ function loadConversations() {
 function saveConversations() {
   try {
     localStorage.setItem(CONVERSATIONS_STORAGE_KEY, JSON.stringify(conversations));
-  } catch {}
+  } catch {
+    try {
+      localStorage.setItem(CONVERSATIONS_STORAGE_KEY, JSON.stringify(conversations, (key, value) => key === 'dataUrl' ? undefined : value));
+    } catch {}
+  }
 }
 
 function getConversation(id) {
@@ -771,6 +775,88 @@ async function copyText(text) {
   textarea.remove();
 }
 
+function renderMarkdownContent(text) {
+  const value = String(text ?? '');
+  if (window.EssuriaMarkdown?.renderMarkdown) {
+    return window.EssuriaMarkdown.renderMarkdown(value);
+  }
+  return value.replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[character]).replace(/\n/g, '<br>');
+}
+
+function isImageAttachment(attachment) {
+  const type = String(attachment?.type || '').toLowerCase();
+  if (type) return ['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(type);
+  return /\.(?:png|jpe?g|gif|webp)$/i.test(attachment?.name || '');
+}
+
+function hasImagePreview(attachment) {
+  return isImageAttachment(attachment)
+    && typeof attachment?.dataUrl === 'string'
+    && /^data:image\/(?:png|jpeg|gif|webp);base64,/i.test(attachment.dataUrl);
+}
+
+function formatFileSize(size) {
+  if (!Number.isFinite(size) || size <= 0) return '';
+  if (size < 1024) return `${size} o`;
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1).replace('.', ',')} Ko`;
+  return `${(size / (1024 * 1024)).toFixed(1).replace('.', ',')} Mo`;
+}
+
+function createAttachmentPreview(attachment, compact = false) {
+  const attachmentName = String(attachment?.name || 'Fichier');
+  const card = document.createElement('div');
+  card.className = `attachment-preview${compact ? ' is-compact' : ''}`;
+  const media = document.createElement('span');
+  media.className = 'attachment-preview-media';
+  if (hasImagePreview(attachment)) {
+    const image = document.createElement('img');
+    image.className = 'attachment-thumbnail';
+    image.src = attachment.dataUrl;
+    image.alt = attachmentName;
+    image.loading = 'lazy';
+    media.append(image);
+  } else {
+    const badge = document.createElement('span');
+    badge.className = 'attachment-file-badge';
+    const extension = attachmentName.split('.').pop();
+    badge.textContent = (extension === attachmentName ? 'FILE' : extension).slice(0, 4).toUpperCase();
+    media.append(badge);
+  }
+  const details = document.createElement('span');
+  details.className = 'attachment-preview-details';
+  const name = document.createElement('strong');
+  name.textContent = attachmentName;
+  name.title = attachmentName;
+  details.append(name);
+  if (!compact) {
+    const meta = document.createElement('small');
+    meta.className = 'attachment-preview-meta';
+    const content = typeof attachment?.content === 'string' && !isImageAttachment(attachment)
+      ? attachment.content.replace(/\s+/g, ' ').trim()
+      : '';
+    meta.textContent = content
+      ? content.slice(0, 180)
+      : [isImageAttachment(attachment) ? 'Image jointe' : 'Fichier joint', formatFileSize(attachment?.size)].filter(Boolean).join(' · ');
+    details.append(meta);
+  }
+  card.append(media, details);
+  return card;
+}
+
+function createMessageAttachments(attachments) {
+  if (!attachments?.length) return null;
+  const container = document.createElement('div');
+  container.className = 'message-attachments';
+  attachments.forEach((attachment) => container.append(createAttachmentPreview(attachment)));
+  return container;
+}
+
 function renderUserActions(article) {
   const metadata = messageMetadata.get(article);
   const actions = article.querySelector('.message-actions');
@@ -786,15 +872,21 @@ function startPromptEdit(article) {
   const paragraph = article.querySelector('.message-text');
   const actions = article.querySelector('.message-actions');
   const metadata = messageMetadata.get(article);
+  const attachmentPreview = bubble.querySelector('.message-attachments');
   const textarea = document.createElement('textarea');
   textarea.className = 'prompt-edit';
   textarea.rows = 2;
   textarea.value = metadata.prompt;
+  const restoreBubble = () => {
+    bubble.replaceChildren(paragraph);
+    if (attachmentPreview) bubble.append(attachmentPreview);
+  };
   const saveButton = createIconButton('Enregistrer le prompt', 'save', () => {
     const value = textarea.value.trim();
     if (!value) return;
     metadata.prompt = value;
-    paragraph.textContent = value;
+    paragraph.hidden = false;
+    paragraph.innerHTML = renderMarkdownContent(value);
     const conversation = getConversation(metadata.conversationId);
     if (conversation?.messages[metadata.messageIndex]) {
       conversation.messages[metadata.messageIndex].content = value;
@@ -802,27 +894,31 @@ function startPromptEdit(article) {
       saveConversations();
       renderConversationLists();
     }
-    bubble.replaceChildren(paragraph);
+    restoreBubble();
     renderUserActions(article);
   });
   const cancelButton = createIconButton('Annuler la modification', 'close', () => {
-    bubble.replaceChildren(paragraph);
+    restoreBubble();
     renderUserActions(article);
   });
   actions.replaceChildren(saveButton, cancelButton);
   bubble.replaceChildren(textarea);
+  if (attachmentPreview) bubble.append(attachmentPreview);
   textarea.focus();
 }
 
 function appendUserMessage(text, attachments = [], prompt = text, conversationId = activeConversationId, messageIndex = -1) {
   const article = document.createElement('article');
   const bubble = document.createElement('div');
-  const paragraph = document.createElement('p');
+  const paragraph = document.createElement('div');
   article.className = 'message user';
   bubble.className = 'user-bubble';
-  paragraph.className = 'message-text';
-  paragraph.textContent = text;
+  paragraph.className = 'message-text markdown-body';
+  paragraph.innerHTML = renderMarkdownContent(text);
+  paragraph.hidden = !text;
   bubble.append(paragraph);
+  const attachmentPreview = createMessageAttachments(attachments);
+  if (attachmentPreview) bubble.append(attachmentPreview);
   messageMetadata.set(article, { prompt, attachments, conversationId, messageIndex });
   article.append(bubble, createMessageActions());
   chatMessages.append(article);
@@ -832,11 +928,11 @@ function appendUserMessage(text, attachments = [], prompt = text, conversationId
 
 function createAssistantMessage(text, prompt, attachments, model, conversationId = activeConversationId, messageIndex = -1) {
   const article = document.createElement('article');
-  const paragraph = document.createElement('p');
+  const paragraph = document.createElement('div');
   article.className = 'message assistant';
-  paragraph.className = 'assistant-text message-text';
+  paragraph.className = 'assistant-text message-text markdown-body';
   const normalizedText = normalizeAssistantContent(text);
-  paragraph.textContent = normalizedText;
+  paragraph.innerHTML = renderMarkdownContent(normalizedText);
   const metadata = { prompt, attachments, model, response: normalizedText, conversationId, messageIndex };
   messageMetadata.set(article, metadata);
   const copyButton = createIconButton('Copier la réponse', 'copy', () => copyText(metadata.response));
@@ -883,41 +979,59 @@ async function loadCreditStatus() {
 function renderAttachments() {
   attachmentList.replaceChildren();
   attachments.forEach((attachment, index) => {
-    const chip = document.createElement('span');
+    const attachmentName = String(attachment?.name || 'fichier');
+    const chip = document.createElement('div');
     chip.className = 'attachment-chip';
-    const label = document.createElement('span');
-    label.textContent = attachment.name;
     const removeButton = document.createElement('button');
     removeButton.type = 'button';
     removeButton.textContent = '×';
-    removeButton.setAttribute('aria-label', `Retirer ${attachment.name}`);
+    removeButton.setAttribute('aria-label', `Retirer ${attachmentName}`);
     removeButton.addEventListener('click', () => {
       attachments.splice(index, 1);
       renderAttachments();
     });
-    chip.append(label, removeButton);
+    chip.append(createAttachmentPreview(attachment, true), removeButton);
     attachmentList.append(chip);
   });
   updateSendState();
+}
+
+function readFileDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 }
 
 async function handleFiles(event) {
   const files = Array.from(event.target.files || []);
   event.target.value = '';
   const allowedExtensions = ['txt', 'md', 'csv', 'json'];
+  const imageExtensions = ['png', 'jpg', 'jpeg', 'gif', 'webp'];
+  const imageTypes = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
   for (const file of files) {
     if (attachments.length >= 5) {
       break;
     }
     const extension = file.name.split('.').pop().toLowerCase();
     const isText = file.type.startsWith('text/') || file.type === 'application/json';
-    if (!allowedExtensions.includes(extension) && !isText) {
+    const isImage = imageTypes.includes(file.type) || (!file.type && imageExtensions.includes(extension));
+    if (!allowedExtensions.includes(extension) && !isText && !isImage) {
       continue;
     }
-    if (file.size > 100 * 1024) {
+    const maxSize = isImage ? 250 * 1024 : 100 * 1024;
+    if (file.size > maxSize) {
       continue;
     }
     try {
+      if (isImage) {
+        const dataUrl = await readFileDataUrl(file);
+        const type = file.type || `image/${extension === 'jpg' ? 'jpeg' : extension}`;
+        attachments.push({ name: file.name, type, size: file.size, content: `[Image jointe : ${file.name}]`, dataUrl });
+        continue;
+      }
       const content = await file.text();
       if (content.length > 50000) {
         continue;
@@ -991,7 +1105,7 @@ async function sendChatMessage(text, currentAttachments, token, version, replace
     plan: currentPlan,
     model,
     messages: buildChatHistory(conversationId, replaceMetadata, text),
-    attachments: currentAttachments,
+    attachments: currentAttachments.map(({ dataUrl, ...attachment }) => attachment),
     useSearch: false,
   };
   if (isGroqModel(model) && groqApiKey) {
@@ -1237,7 +1351,7 @@ chatForm.addEventListener('submit', async (event) => {
   touchConversation(conversation);
   saveConversations();
   setView('chat');
-  appendUserMessage(text || currentAttachments.map((attachment) => attachment.name).join(', '), currentAttachments, text, conversation.id, userMessageIndex);
+  appendUserMessage(text, currentAttachments, text, conversation.id, userMessageIndex);
   renderConversationLists();
   scrollToBottom();
   messageInput.value = '';
