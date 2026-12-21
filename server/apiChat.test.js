@@ -254,7 +254,7 @@ test('api/chat refuse le Groq invité sans clé et les autres modèles sans comp
   assert.equal(providerCalls, 0);
 });
 
-test('api/chat transmet une pièce jointe directement sans appel d’outil', async () => {
+test('api/chat transmet une pièce jointe avec les outils de l’agent', async () => {
   const calls = { reserve: [], settle: [], remaining: [] };
   let providerCalls = 0;
   let providerMessages;
@@ -278,8 +278,8 @@ test('api/chat transmet une pièce jointe directement sans appel d’outil', asy
   }), res);
   assert.equal(res.statusCode, 200);
   assert.equal(providerCalls, 1);
-  assert.equal(providerTools, undefined);
-  assert.match(providerMessages[0].content, /Interdiction d'invention/);
+  assert.equal(providerTools.length, 4);
+  assert.match(providerMessages[0].content, /Mémoire et enchaînement/);
   assert.match(providerMessages.at(-1).content, /Contenu du fichier/);
   assert.equal(JSON.parse(res.body).message, 'Résumé du fichier');
 });
@@ -311,4 +311,40 @@ test('api/chat retourne uniquement les opérations de fichiers valides', async (
   assert.equal(payload.message, 'Fichier créé');
   assert.equal(payload.fileOperations.length, 1);
   assert.equal(payload.fileOperations[0].path, 'src/app.js');
+});
+
+test('api/chat retourne les opérations enregistrées pendant la boucle d’agent', async () => {
+  const calls = { reserve: [], settle: [], remaining: [] };
+  let providerCalls = 0;
+  const handler = createChatHandler({
+    authenticateRequest: async () => ({ uid: 'user-1' }),
+    getCreditCounter: () => createCounter(calls),
+    callAIProvider: async () => {
+      providerCalls += 1;
+      if (providerCalls === 1) {
+        return {
+          content: '',
+          toolCalls: [{
+            id: 'create-1',
+            type: 'function',
+            function: { name: 'create_file', arguments: JSON.stringify({ path: 'note.txt', content: 'Bonjour' }) },
+          }],
+          usage: { inputTokens: 1, outputTokens: 1 },
+        };
+      }
+      return { content: 'Fichier créé', toolCalls: [], usage: { inputTokens: 1, outputTokens: 1 } };
+    },
+  });
+  const res = createResponse();
+  await handler(createRequest({
+    plan: 'gratuit',
+    model: 'claude-haiku-5-5',
+    messages: [{ role: 'user', content: 'Crée un fichier texte' }],
+  }), res);
+  const payload = JSON.parse(res.body);
+  assert.equal(res.statusCode, 200);
+  assert.equal(providerCalls, 2);
+  assert.equal(payload.fileOperations.length, 1);
+  assert.equal(payload.fileOperations[0].path, 'note.txt');
+  assert.equal(calls.settle[0].details.inputTokens, 2);
 });

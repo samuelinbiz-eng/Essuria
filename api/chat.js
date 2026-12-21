@@ -4,8 +4,9 @@ const { createFirestoreCreditCounter } = require('../server/firestoreCreditCount
 const { callAIProvider, GROQ_MODEL_ID } = require('../server/aiProvider');
 const { PLANS } = require('../server/creditRules');
 const { normalizeChatInput, estimateInputTokens } = require('../server/chatUtils');
-const { GENERAL_PROMPT, SYSTEM_PROMPT } = require('../server/systemPrompt');
-const { hasExplicitFileReference, parseFileOperations } = require('../fileOperationsUtils');
+const { FILE_AGENT_PROMPT, GENERAL_PROMPT } = require('../server/systemPrompt');
+const { agentTools, runAgent } = require('../server/agent');
+const { hasExplicitFileReference, mergeFileOperations, parseFileOperations } = require('../fileOperationsUtils');
 const { normalizeAssistantContent } = require('../responseUtils');
 const { getCreditHttpError } = require('../server/creditHttp');
 const { sendJson, parseJsonBody } = require('../server/apiUtils');
@@ -56,12 +57,13 @@ function createChatHandler({ authenticateRequest: authenticate, getCreditCounter
     }
     const isGuestGroq = !decoded && canUseGuestGroq;
     let providerMessages;
+    let hasFileContext = false;
     try {
       const normalizedMessages = normalizeChatInput({ messages, attachments });
-      const hasFileContext = (Array.isArray(attachments) && attachments.length > 0)
+      hasFileContext = (Array.isArray(attachments) && attachments.length > 0)
         || hasExplicitFileReference(normalizedMessages[normalizedMessages.length - 1].content);
       providerMessages = [
-        { role: 'system', content: hasFileContext ? SYSTEM_PROMPT : GENERAL_PROMPT },
+        { role: 'system', content: hasFileContext ? FILE_AGENT_PROMPT : GENERAL_PROMPT },
         ...normalizedMessages,
       ];
     } catch (error) {
@@ -92,12 +94,23 @@ function createChatHandler({ authenticateRequest: authenticate, getCreditCounter
     }
     let result;
     try {
-      result = await callProvider({
-        model,
-        messages: providerMessages,
-        maxOutput: isGuestGroq ? PLANS.gratuit.maxOutput : PLANS[plan].maxOutput,
-        groqApiKey: normalizedGroqApiKey,
-      });
+      const maxOutput = isGuestGroq ? PLANS.gratuit.maxOutput : PLANS[plan].maxOutput;
+      result = hasFileContext
+        ? await runAgent({
+          callProvider,
+          model,
+          messages: providerMessages,
+          maxOutput,
+          groqApiKey: normalizedGroqApiKey,
+          attachments: attachments || [],
+          tools: agentTools,
+        })
+        : await callProvider({
+          model,
+          messages: providerMessages,
+          maxOutput,
+          groqApiKey: normalizedGroqApiKey,
+        });
     } catch {
       if (!isGuestGroq) {
         try {
@@ -122,7 +135,7 @@ function createChatHandler({ authenticateRequest: authenticate, getCreditCounter
     }
     return sendJson(res, 200, {
       message: normalizeAssistantContent(result.content),
-      fileOperations: parseFileOperations(result.content),
+      fileOperations: mergeFileOperations(result.operations || [], parseFileOperations(result.content)),
       usage: result.usage,
       remaining,
     });

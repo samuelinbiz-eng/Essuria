@@ -158,6 +158,28 @@
     return { files: result, errors };
   }
 
+  function mergeFileOperations(...groups) {
+    const seen = new Set();
+    const merged = [];
+    for (const group of groups) {
+      for (const operation of Array.isArray(group) ? group : []) {
+        const normalized = normalizeOperation(operation);
+        if (!normalized) continue;
+        const key = JSON.stringify({
+          action: normalized.action,
+          path: normalized.path,
+          content: normalized.content ?? null,
+          patches: normalized.patches ?? null,
+        });
+        if (seen.has(key)) continue;
+        seen.add(key);
+        merged.push(normalized);
+        if (merged.length >= MAX_OPERATIONS) return merged;
+      }
+    }
+    return merged;
+  }
+
   function hasExplicitFileReference(value) {
     const text = String(value || '');
     const fileAction = /\b(?:crée|créer|modifie|modifier|génère|générer|transforme|supprime|efface|fabrique)(?=\s|$|[.,!?;:])/i.test(text);
@@ -172,5 +194,5 @@
     return ['txt', 'md', 'csv', 'json', 'py', 'js', 'ts', 'html', 'css', 'xml', 'svg'].includes(extension);
   }
 
-  return { applyFileOperations, hasExplicitFileReference, inferType, isTextWorkspaceFile, normalizeFilePath, parseFileOperations };
+  return { applyFileOperations, hasExplicitFileReference, inferType, isTextWorkspaceFile, mergeFileOperations, normalizeFileOperation: normalizeOperation, normalizeFilePath, parseFileOperations };
 });

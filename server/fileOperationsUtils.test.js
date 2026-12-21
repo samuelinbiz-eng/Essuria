@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { applyFileOperations, hasExplicitFileReference, isTextWorkspaceFile, normalizeFilePath, parseFileOperations } = require('../fileOperationsUtils.js');
+const { applyFileOperations, hasExplicitFileReference, isTextWorkspaceFile, mergeFileOperations, normalizeFilePath, parseFileOperations } = require('../fileOperationsUtils.js');
 
 test('parseFileOperations lit les opérations structurées et les blocs JSON', () => {
   const content = '```json\n{"operations":[{"action":"create","path":"src/app.js","content":"console.log(1)"},{"action":"modify","path":"src/app.js","patches":[{"find":"1","replace":"2"}]}]}\n```';
@@ -70,4 +70,13 @@ test('applyFileOperations refuse de fabriquer un faux fichier binaire', () => {
   const result = applyFileOperations([], [{ action: 'create', path: 'notes.pdf', content: '%PDF-factice' }]);
   assert.equal(result.files.length, 0);
   assert.match(result.errors[0], /format.*pas pris en charge/);
+});
+
+test('mergeFileOperations déduplique les opérations sans perdre la chaîne', () => {
+  const create = { action: 'create', path: 'note.txt', content: 'Bonjour' };
+  const update = { action: 'update', path: 'note.txt', patches: [{ find: 'Bonjour', replace: 'Salut' }] };
+  const merged = mergeFileOperations([create], [create, update]);
+  assert.equal(merged.length, 2);
+  assert.equal(merged[0].action, 'create');
+  assert.equal(merged[1].action, 'update');
 });
