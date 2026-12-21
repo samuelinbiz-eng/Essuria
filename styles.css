@@ -1055,8 +1055,8 @@ textarea:focus-visible {
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 20px;
+  gap: 12px;
+  padding: 24px;
 }
 
 .auth-header {
@@ -2334,8 +2334,8 @@ textarea {
 }
 
 .auth-header .icon-button {
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
 }
 
 .auth-intro {
@@ -2347,7 +2347,7 @@ textarea {
 }
 
 .auth-intro p {
-  margin-top: 4px;
+  margin-top: 4.8px;
   font-size: 13px;
 }
 
@@ -2356,8 +2356,8 @@ textarea {
 }
 
 .auth-provider {
-  min-height: 40px;
-  padding: 8px 6px;
+  min-height: 48px;
+  padding: 9.6px 6px;
   font-size: 12px;
 }
 
@@ -2375,23 +2375,23 @@ textarea {
 }
 
 .auth-form input {
-  padding: 10px 12px;
+  padding: 12px;
   font-size: 14px;
 }
 
 .auth-submit,
 .auth-secondary {
-  padding: 10px 12px;
+  padding: 12px;
   font-size: 14px;
 }
 
 .auth-secondary {
-  padding: 6px 12px;
+  padding: 7.2px 12px;
 }
 
 .auth-form.is-profile .auth-profile-email {
-  margin: 8px 0;
-  padding: 10px 12px;
+  margin: 9.6px 0;
+  padding: 12px;
   font-size: 14px;
 }
 
