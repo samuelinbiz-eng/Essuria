@@ -78,12 +78,13 @@ const MODEL_CATALOG = Object.freeze([
   { id: 'gpt-6-3-astra', label: 'GPT-6.3 Astra', provider: 'OpenAI', logo: 'assets/logos/openai.svg', rate: 80, plan: 'premium' },
 ].sort((a, b) => PLAN_RANK[a.plan] - PLAN_RANK[b.plan] || a.label.localeCompare(b.label, 'fr')));
 
-const VISIBLE_PROVIDERS = Object.freeze(['Anthropic', 'OpenAI', 'xAI', 'Mistral']);
+const VISIBLE_PROVIDERS = Object.freeze(['Anthropic', 'OpenAI', 'xAI', 'Mistral', 'Meta']);
 const PROVIDER_LABELS = Object.freeze({
   Anthropic: 'Anthropic',
   OpenAI: 'ChatGPT',
   xAI: 'Grok',
   Mistral: 'Mistral',
+  Meta: 'Meta',
 });
 
 function setMenu(open) {
@@ -230,7 +231,7 @@ function renderModelProviderPanel(provider) {
   modelList.append(...options);
   const panel = document.createElement('div');
   panel.className = 'model-provider-panel';
-  panel.append(providerList, modelList);
+  panel.append(modelList, providerList);
   modelMenu.replaceChildren(panel);
 }
 
