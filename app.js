@@ -498,13 +498,10 @@ function createConversationOpenButton(conversation, mobile) {
   button.type = 'button';
   button.className = `${mobile ? 'menu-item' : 'history-item'} conversation-open${activeConversationId === conversation.id ? ' is-current' : ''}`;
   button.dataset.conversation = conversation.id;
-  const icon = document.createElement('span');
-  icon.className = 'conversation-open-icon';
-  icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg>';
   const title = document.createElement('span');
   title.className = 'conversation-title';
   title.textContent = conversation.title;
-  button.append(icon, title);
+  button.append(title);
   button.addEventListener('click', () => openConversation(conversation.id));
   return button;
 }
