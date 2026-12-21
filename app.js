@@ -78,6 +78,14 @@ const MODEL_CATALOG = Object.freeze([
   { id: 'gpt-6-3-astra', label: 'GPT-6.3 Astra', provider: 'OpenAI', logo: 'assets/logos/openai.svg', rate: 80, plan: 'premium' },
 ].sort((a, b) => PLAN_RANK[a.plan] - PLAN_RANK[b.plan] || a.label.localeCompare(b.label, 'fr')));
 
+const VISIBLE_PROVIDERS = Object.freeze(['Anthropic', 'OpenAI', 'xAI', 'Mistral']);
+const PROVIDER_LABELS = Object.freeze({
+  Anthropic: 'Anthropic',
+  OpenAI: 'ChatGPT',
+  xAI: 'Grok',
+  Mistral: 'Mistral',
+});
+
 function setMenu(open) {
   sideMenu.classList.toggle('is-open', open);
   scrim.classList.toggle('is-visible', open);
@@ -179,33 +187,51 @@ function renderModelOptions() {
         mark.setAttribute('aria-hidden', 'true');
         button.append(mark);
       }
-      button.setAttribute('aria-label', provider);
-      button.title = provider;
+      const providerLabel = PROVIDER_LABELS[provider] || provider;
+      button.setAttribute('aria-label', providerLabel);
+      button.title = providerLabel;
       button.addEventListener('click', (event) => {
         event.stopPropagation();
-        selectLastProviderModel(provider);
+        renderModelProviderPanel(provider);
       });
       return button;
-    });
-  renderModelProviderList();
+    })
+    .filter((button) => VISIBLE_PROVIDERS.includes(button.dataset.provider))
+    .sort((a, b) => VISIBLE_PROVIDERS.indexOf(a.dataset.provider) - VISIBLE_PROVIDERS.indexOf(b.dataset.provider));
+  renderModelProviderPanel();
 }
 
-function renderModelProviderList() {
-  const list = document.createElement('div');
-  list.className = 'model-provider-list';
-  list.append(...modelProviderButtons);
-  modelMenu.replaceChildren(list);
-}
-
-function selectLastProviderModel(provider) {
-  const providerModels = MODEL_CATALOG.filter((model) => model.provider === provider && isModelAvailable(model));
-  if (providerModels.length === 0) return;
-  const lastModelId = selectedModelsByProvider.get(provider);
-  const model = providerModels.find((item) => item.id === lastModelId)
-    || providerModels.find((item) => item.id === 'claude-haiku-5-5')
-    || providerModels[0];
-  const option = modelOptions.find((item) => item.dataset.modelId === model.id);
-  if (option) selectModel(option);
+function renderModelProviderPanel(provider) {
+  const selectedModel = MODEL_CATALOG.find((model) => model.id === selectedModelId);
+  let activeProvider = provider;
+  if (!VISIBLE_PROVIDERS.includes(activeProvider)) {
+    activeProvider = selectedModel && VISIBLE_PROVIDERS.includes(selectedModel.provider)
+      ? selectedModel.provider
+      : VISIBLE_PROVIDERS[0];
+  }
+  const providerList = document.createElement('div');
+  providerList.className = 'model-provider-list';
+  modelProviderButtons.forEach((button) => {
+    const isActive = button.dataset.provider === activeProvider;
+    button.classList.toggle('is-active', isActive);
+    button.setAttribute('aria-pressed', String(isActive));
+    providerList.append(button);
+  });
+  const options = modelOptions
+    .filter((option) => option.dataset.provider === activeProvider)
+    .sort((a, b) => PLAN_RANK[a.dataset.plan] - PLAN_RANK[b.dataset.plan] || a.dataset.model.localeCompare(b.dataset.model, 'fr'));
+  const lastSelectedModelId = selectedModelsByProvider.get(activeProvider)
+    || (selectedModel && selectedModel.provider === activeProvider ? selectedModelId : null);
+  options.forEach((option) => {
+    option.setAttribute('aria-selected', String(option.dataset.modelId === lastSelectedModelId));
+  });
+  const modelList = document.createElement('div');
+  modelList.className = 'model-provider-models';
+  modelList.append(...options);
+  const panel = document.createElement('div');
+  panel.className = 'model-provider-panel';
+  panel.append(providerList, modelList);
+  modelMenu.replaceChildren(panel);
 }
 
 function renderPlanDetails() {
@@ -1041,7 +1067,7 @@ modelButton.addEventListener('click', (event) => {
   event.stopPropagation();
   const open = modelMenu.hidden;
   setModelMenu(open);
-  if (open) renderModelProviderList();
+  if (open) renderModelProviderPanel();
 });
 
 chatMessages.addEventListener('click', (event) => {
