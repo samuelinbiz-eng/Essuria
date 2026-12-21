@@ -530,6 +530,9 @@
 }
 
 .sidebar-bottom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   width: 100%;
   margin-top: 0;
   padding-top: 12px;
@@ -537,9 +540,11 @@
 
 .sidebar-profile {
   display: flex;
+  flex: 1;
   align-items: center;
   gap: 10px;
-  width: 100%;
+  width: auto;
+  min-width: 0;
   min-height: 56px;
   padding: 8px 10px;
   border-radius: 12px;
@@ -597,6 +602,31 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   color: var(--sidebar-muted);
+}
+
+.sidebar-settings {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 12px;
+  background: var(--sidebar-surface);
+  color: var(--sidebar-muted);
+}
+
+.sidebar-settings:hover {
+  background: var(--sidebar-hover);
+  color: var(--sidebar-text);
+}
+
+.sidebar-settings svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .menu-footer.sidebar-bottom {

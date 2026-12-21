@@ -78,7 +78,7 @@ textarea:focus-visible {
 .topbar {
   z-index: 10;
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) 42px;
+  grid-template-columns: 42px minmax(0, 1fr) 42px 42px;
   align-items: center;
   gap: 10px;
   flex: 0 0 auto;
@@ -1739,7 +1739,10 @@ textarea {
 .app-shell:has(.side-menu.is-open) .desktop-aside,
 .app-shell:has(.auth-dialog[open]) .primary-column,
 .app-shell:has(.auth-dialog[open]) .desktop-sidebar,
-.app-shell:has(.auth-dialog[open]) .desktop-aside {
+.app-shell:has(.auth-dialog[open]) .desktop-aside,
+.app-shell:has(.settings-dialog[open]) .primary-column,
+.app-shell:has(.settings-dialog[open]) .desktop-sidebar,
+.app-shell:has(.settings-dialog[open]) .desktop-aside {
   transform: scale(0.92);
   pointer-events: none;
 }
@@ -2483,6 +2486,98 @@ textarea {
 
 .auth-form.is-profile .auth-status {
   display: none;
+}
+
+.topbar-new-chat {
+  justify-self: end;
+}
+
+@media (min-width: 900px) {
+  .topbar-new-chat {
+    margin-left: auto;
+  }
+}
+
+.settings-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(92vw, 380px);
+  height: fit-content;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: none;
+}
+
+.settings-dialog::backdrop {
+  background: rgba(24, 23, 20, 0.42);
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 20px 0;
+}
+
+.settings-header h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.settings-header .icon-button {
+  width: 36px;
+  height: 36px;
+  background: var(--surface-muted);
+}
+
+.settings-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 20px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-muted);
+  cursor: pointer;
+}
+
+.settings-option > span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.settings-option strong {
+  font-size: 16px;
+}
+
+.settings-option small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.settings-option input {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+}
+
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.01ms !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

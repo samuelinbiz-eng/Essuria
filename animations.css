@@ -60,6 +60,10 @@
   animation: essuria-pop-in 0.18s ease backwards;
 }
 
+.settings-dialog[open] {
+  animation: essuria-fade-up 0.35s ease backwards;
+}
+
 .auth-dialog[open] .auth-header,
 .auth-dialog[open] .auth-intro,
 .auth-dialog[open] .auth-providers,

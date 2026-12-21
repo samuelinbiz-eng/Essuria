@@ -5,6 +5,11 @@ const scrim = document.querySelector('#scrim');
 const conversationSearch = document.querySelector('#conversationSearch');
 const newChatButton = document.querySelector('#newChatButton');
 const desktopNewChatButton = document.querySelector('#desktopNewChatButton');
+const topbarNewChatButton = document.querySelector('#topbarNewChatButton');
+const settingsDialog = document.querySelector('#settingsDialog');
+const settingsClose = document.querySelector('#settingsClose');
+const animationsToggle = document.querySelector('#animationsToggle');
+const settingsButtons = [document.querySelector('#settingsButton'), document.querySelector('#mobileSettingsButton')].filter(Boolean);
 const desktopChatTab = document.querySelector('#desktopChatTab');
 const desktopSampleTab = document.querySelector('#desktopSampleTab');
 const sidebarSearch = document.querySelector('#sidebarSearch');
@@ -85,6 +90,14 @@ function setMenu(open) {
   scrim.classList.toggle('is-visible', open);
   sideMenu.setAttribute('aria-hidden', String(!open));
   menuButton.setAttribute('aria-expanded', String(open));
+}
+
+function setAnimationsEnabled(enabled) {
+  document.body.classList.toggle('reduce-motion', !enabled);
+  animationsToggle.checked = enabled;
+  try {
+    localStorage.setItem('essuria.animations', String(enabled));
+  } catch {}
 }
 
 function setModelMenu(open) {
@@ -1026,12 +1039,25 @@ function resetConversation() {
   renderConversationLists();
 }
 
+let animationsEnabled = true;
+try {
+  animationsEnabled = localStorage.getItem('essuria.animations') !== 'false';
+} catch {}
+setAnimationsEnabled(animationsEnabled);
 renderConversationLists();
 renderModelOptions();
 renderPlanDetails();
 loadCreditStatus();
 
 menuButton.addEventListener('click', () => setMenu(true));
+settingsButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    animationsToggle.checked = !document.body.classList.contains('reduce-motion');
+    if (!settingsDialog.open) settingsDialog.showModal();
+  });
+});
+settingsClose.addEventListener('click', () => settingsDialog.close());
+animationsToggle.addEventListener('change', () => setAnimationsEnabled(animationsToggle.checked));
 closeMenuButton.addEventListener('click', () => setMenu(false));
 scrim.addEventListener('click', () => setMenu(false));
 newChatButton.addEventListener('click', () => {
@@ -1039,6 +1065,7 @@ newChatButton.addEventListener('click', () => {
   resetConversation();
 });
 desktopNewChatButton.addEventListener('click', resetConversation);
+topbarNewChatButton.addEventListener('click', resetConversation);
 desktopChatTab.addEventListener('click', resetConversation);
 desktopSampleTab.addEventListener('click', loadSampleConversation);
 sidebarSearch.addEventListener('input', renderConversationLists);
