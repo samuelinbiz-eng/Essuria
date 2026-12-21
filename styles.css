@@ -8,6 +8,7 @@
   --accent: #1d1d1b;
   --serif: "Inter", sans-serif;
   --sans: "Inter", sans-serif;
+  --new-chat-height: 54px;
 }
 
 * {
@@ -1203,7 +1204,6 @@ textarea:focus-visible {
 .auth-form.is-profile label,
 .auth-form.is-profile input,
 .auth-form.is-profile #authSubmit,
-.auth-form.is-profile #authToggle,
 .auth-form.is-profile .auth-providers,
 .auth-form.is-profile .auth-divider {
   display: none;
@@ -2396,6 +2396,10 @@ textarea {
 }
 
 @media (max-height: 640px) {
+  :root {
+    --new-chat-height: 48px;
+  }
+
   .auth-form {
     gap: 7px;
     padding: 14px 18px;
@@ -2421,6 +2425,10 @@ textarea {
 }
 
 @media (max-height: 500px) {
+  :root {
+    --new-chat-height: 46px;
+  }
+
   .auth-form {
     gap: 5px;
     padding: 10px 16px;
@@ -2456,6 +2464,25 @@ textarea {
   .auth-secondary {
     padding: 4px 9px;
   }
+}
+
+.auth-form input,
+.auth-submit,
+.auth-secondary,
+.auth-provider {
+  height: var(--new-chat-height);
+  min-height: var(--new-chat-height);
+}
+
+.auth-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.auth-form.is-profile .auth-status {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

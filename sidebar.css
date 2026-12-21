@@ -196,7 +196,8 @@
   gap: 8px;
   width: 100%;
   min-width: 0;
-  min-height: 48px;
+  height: var(--new-chat-height);
+  min-height: var(--new-chat-height);
   padding: 12px 14px;
   border-radius: 12px;
   background: #18181b;

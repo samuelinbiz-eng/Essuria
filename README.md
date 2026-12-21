@@ -51,6 +51,8 @@ Sur Vercel, configurez `FIREBASE_PROJECT_ID` et `FIREBASE_SERVICE_ACCOUNT` avec 
 
 Pour l’authentification dans l’interface, copiez `firebase-config.example.js` en `firebase-config.js` et renseignez la configuration web Firebase. Ce fichier est ignoré par Git.
 
+Pour la connexion par e-mail sans mot de passe, activez **Email link (passwordless)** dans Firebase Authentication → Sign-in method et ajoutez le domaine de l’application aux domaines autorisés.
+
 ## Déploiement Vercel
 
 L’interface statique est servie depuis `index.html` et les fonctions serverless sont dans `api/`.
