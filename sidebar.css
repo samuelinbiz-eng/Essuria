@@ -499,6 +499,35 @@
   stroke-width: 1.7;
 }
 
+.desktop-sidebar .sidebar-tab,
+.desktop-sidebar .sidebar-shortcut,
+.desktop-sidebar .history-item,
+.desktop-sidebar .sidebar-search input,
+.desktop-sidebar .desktop-new-chat,
+.desktop-sidebar .desktop-profile strong,
+.desktop-sidebar .desktop-upgrade,
+.side-menu .sidebar-shortcut,
+.side-menu .menu-item,
+.side-menu .conversation-search input,
+.side-menu .menu-new-chat,
+.side-menu .menu-upgrade,
+.conversation-title,
+.conversation-menu-item {
+  font-size: 16.8px;
+}
+
+.desktop-new-chat.new-chat-button,
+.menu-new-chat.new-chat-button {
+  background: #18181b;
+  color: #ffffff;
+}
+
+.desktop-new-chat.new-chat-button:hover,
+.menu-new-chat.new-chat-button:hover {
+  background: #27272a;
+  color: #ffffff;
+}
+
 @media (min-width: 900px) {
   .desktop-sidebar {
     display: flex;
