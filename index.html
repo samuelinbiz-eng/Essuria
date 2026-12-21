@@ -339,6 +339,15 @@
           <span><strong>Animations de l’interface</strong><small>Activer les transitions et les apparitions progressives.</small></span>
           <input id="animationsToggle" type="checkbox" checked>
         </label>
+        <div class="settings-groq">
+          <label for="groqApiKey">Clé API Groq (test)</label>
+          <input id="groqApiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gsk_..." aria-describedby="groqKeyStatus">
+          <div class="settings-groq-actions">
+            <button class="settings-groq-save" id="saveGroqKey" type="button">Utiliser</button>
+            <button class="settings-groq-clear" id="clearGroqKey" type="button">Effacer</button>
+          </div>
+          <small id="groqKeyStatus" role="status" aria-live="polite">Non enregistrée. Utilisée uniquement pour les requêtes Groq.</small>
+        </div>
       </dialog>
 
     </div>

@@ -88,3 +88,22 @@ test('createAIProvider exige GROQ_API_KEY pour GPT OSS 120B', async () => {
   });
   await assert.rejects(provider({ model: 'gpt-oss-120b', messages, maxOutput: 1000 }), /GROQ_API_KEY non configurée/);
 });
+
+test('createAIProvider privilégie la clé Groq fournie pour la requête', async () => {
+  let authorization;
+  const provider = createAIProvider({
+    fetchImpl: async (url, options) => {
+      authorization = options.headers.Authorization;
+      return {
+        ok: true,
+        status: 200,
+        async json() {
+          return { choices: [{ message: { content: 'ok' } }], usage: {} };
+        },
+      };
+    },
+    env: { GROQ_API_KEY: 'env-key' },
+  });
+  await provider({ model: 'gpt-oss-120b', messages, maxOutput: 1000, groqApiKey: 'request-key' });
+  assert.equal(authorization, 'Bearer request-key');
+});

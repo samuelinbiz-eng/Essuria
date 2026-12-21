@@ -3,9 +3,9 @@ const GROQ_PROVIDER_MODEL = 'openai/gpt-oss-120b';
 const GROQ_BASE_URL = 'https://api.groq.com/openai/v1';
 
 function createAIProvider({ fetchImpl = globalThis.fetch, env = process.env } = {}) {
-  return async function callAIProvider({ model, messages, maxOutput }) {
+  return async function callAIProvider({ model, messages, maxOutput, groqApiKey }) {
     const isGroqModel = model === GROQ_MODEL_ID;
-    const apiKey = isGroqModel ? env.GROQ_API_KEY : env.AI_API_KEY;
+    const apiKey = isGroqModel ? (groqApiKey || env.GROQ_API_KEY) : env.AI_API_KEY;
     if (!apiKey) {
       throw new Error(isGroqModel ? 'GROQ_API_KEY non configurée' : 'AI_API_KEY non configurée');
     }

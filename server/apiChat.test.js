@@ -156,3 +156,26 @@ test('api/chat bloque la formule gratuite après la fin de l’essai', async () 
   assert.equal(res.statusCode, 403);
   assert.equal(JSON.parse(res.body).trialEndsAt, '2026-01-01T00:00:00.000Z');
 });
+
+test('api/chat transmet la clé Groq sans l’ajouter aux réservations', async () => {
+  const calls = { reserve: [], settle: [], remaining: [] };
+  let providerArgs;
+  const handler = createChatHandler({
+    authenticateRequest: async () => ({ uid: 'user-1' }),
+    getCreditCounter: () => createCounter(calls),
+    callAIProvider: async (args) => {
+      providerArgs = args;
+      return { content: 'ok', usage: { inputTokens: 1, outputTokens: 1 } };
+    },
+  });
+  const res = createResponse();
+  await handler(createRequest({
+    plan: 'gratuit',
+    model: 'gpt-oss-120b',
+    messages: [{ role: 'user', content: 'Bonjour' }],
+    groqApiKey: 'request-key',
+  }), res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(providerArgs.groqApiKey, 'request-key');
+  assert.equal(calls.reserve[0].groqApiKey, undefined);
+});

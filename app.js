@@ -9,6 +9,10 @@ const topbarNewChatButton = document.querySelector('#topbarNewChatButton');
 const settingsDialog = document.querySelector('#settingsDialog');
 const settingsClose = document.querySelector('#settingsClose');
 const animationsToggle = document.querySelector('#animationsToggle');
+const groqApiKeyInput = document.querySelector('#groqApiKey');
+const groqKeyStatus = document.querySelector('#groqKeyStatus');
+const saveGroqKeyButton = document.querySelector('#saveGroqKey');
+const clearGroqKeyButton = document.querySelector('#clearGroqKey');
 const settingsButtons = [document.querySelector('#settingsButton'), document.querySelector('#mobileSettingsButton')].filter(Boolean);
 const desktopChatTab = document.querySelector('#desktopChatTab');
 const desktopSampleTab = document.querySelector('#desktopSampleTab');
@@ -49,6 +53,7 @@ const selectedModelsByProvider = new Map();
 let attachments = [];
 let recognition = null;
 let currentPlan = 'gratuit';
+let groqApiKey = '';
 
 const PLAN_RANK = Object.freeze({ gratuit: 0, standard: 1, pro: 2, premium: 3 });
 const PLAN_LABELS = Object.freeze({ gratuit: 'Gratuit', standard: 'Standard', pro: 'Pro', premium: 'Premium' });
@@ -100,6 +105,29 @@ function setAnimationsEnabled(enabled) {
   try {
     localStorage.setItem('essuria.animations', String(enabled));
   } catch {}
+}
+
+function updateGroqKeyStatus() {
+  groqKeyStatus.textContent = groqApiKey
+    ? 'Clé Groq active pour ce test, non enregistrée et envoyée uniquement avec les requêtes Groq.'
+    : 'Aucune clé Groq en mémoire. La configuration serveur sera utilisée si elle existe.';
+}
+
+function saveGroqApiKey() {
+  const value = groqApiKeyInput.value.trim();
+  if (!value) {
+    groqKeyStatus.textContent = 'Saisis une clé Groq valide.';
+    return;
+  }
+  groqApiKey = value;
+  groqApiKeyInput.value = '';
+  updateGroqKeyStatus();
+}
+
+function clearGroqApiKey() {
+  groqApiKey = '';
+  groqApiKeyInput.value = '';
+  updateGroqKeyStatus();
 }
 
 function setModelMenu(open) {
@@ -926,19 +954,24 @@ async function getAuthToken() {
 async function sendChatMessage(text, currentAttachments, token, version, replaceArticle = null, model = selectedModelId) {
   const replaceMetadata = replaceArticle ? messageMetadata.get(replaceArticle) : null;
   const conversationId = replaceMetadata?.conversationId || activeConversationId;
+  const requestBody = {
+    plan: currentPlan,
+    model,
+    messages: [{ role: 'user', content: text }],
+    attachments: currentAttachments,
+    useSearch: false,
+  };
+  const modelConfig = MODEL_CATALOG.find((item) => item.id === model);
+  if (modelConfig?.provider === 'Groq' && groqApiKey) {
+    requestBody.groqApiKey = groqApiKey;
+  }
   const response = await fetch('/api/chat', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({
-      plan: currentPlan,
-      model,
-      messages: [{ role: 'user', content: text }],
-      attachments: currentAttachments,
-      useSearch: false,
-    }),
+    body: JSON.stringify(requestBody),
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -1046,6 +1079,7 @@ try {
   animationsEnabled = localStorage.getItem('essuria.animations') !== 'false';
 } catch {}
 setAnimationsEnabled(animationsEnabled);
+updateGroqKeyStatus();
 renderConversationLists();
 renderModelOptions();
 renderPlanDetails();
@@ -1055,10 +1089,23 @@ menuButton.addEventListener('click', () => setMenu(true));
 settingsButtons.forEach((button) => {
   button.addEventListener('click', () => {
     animationsToggle.checked = !document.body.classList.contains('reduce-motion');
+    groqApiKeyInput.value = '';
+    updateGroqKeyStatus();
     if (!settingsDialog.open) settingsDialog.showModal();
   });
 });
 settingsClose.addEventListener('click', () => settingsDialog.close());
+saveGroqKeyButton.addEventListener('click', saveGroqApiKey);
+clearGroqKeyButton.addEventListener('click', clearGroqApiKey);
+groqApiKeyInput.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    saveGroqApiKey();
+  }
+});
+settingsDialog.addEventListener('close', () => {
+  groqApiKeyInput.value = '';
+});
 animationsToggle.addEventListener('change', () => setAnimationsEnabled(animationsToggle.checked));
 closeMenuButton.addEventListener('click', () => setMenu(false));
 scrim.addEventListener('click', () => setMenu(false));

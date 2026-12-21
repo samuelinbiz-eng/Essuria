@@ -72,7 +72,9 @@ Pour le fournisseur IA compatible OpenAI, configurez sur Vercel :
 - `GROQ_BASE_URL` (optionnel, valeur par défaut `https://api.groq.com/openai/v1`).
 - Le prompt système est défini dans `server/systemPrompt.js` et ajouté côté serveur à chaque requête `/api/chat`.
 
-`GPT OSS 120B` est ajouté en formule Gratuit pour le test, avec 0 crédit/token puisque l’API Groq est gratuite. Il utilise le modèle Groq `openai/gpt-oss-120b`. Ne mets jamais la clé API dans le navigateur ou dans le dépôt.
+`GPT OSS 120B` est ajouté en formule Gratuit pour le test, avec 0 crédit/token puisque l’API Groq est gratuite. Il utilise le modèle Groq `openai/gpt-oss-120b`.
+
+Pour une configuration permanente, renseigne `GROQ_API_KEY` sur Vercel. Tu peux aussi saisir la clé dans **Paramètres** : elle reste en mémoire, n’est ni affichée ni enregistrée et n’est envoyée qu’avec les requêtes Groq. Ne la committe jamais.
 
 Pour déployer avec la CLI Vercel :
 

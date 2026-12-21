@@ -36,7 +36,10 @@ function createChatHandler({ authenticateRequest: authenticate, getCreditCounter
     } catch {
       return sendJson(res, 400, { error: 'Corps JSON invalide' });
     }
-    const { plan = 'gratuit', model, messages, attachments, useSearch = false } = body;
+    const { plan = 'gratuit', model, messages, attachments, useSearch = false, groqApiKey } = body;
+    if (groqApiKey !== undefined && (typeof groqApiKey !== 'string' || groqApiKey.length > 512)) {
+      return sendJson(res, 400, { error: 'Clé API Groq invalide' });
+    }
     if (!PLANS[plan]) return sendJson(res, 400, { error: 'Formule inconnue' });
     if (useSearch) return sendJson(res, 400, { error: 'Recherche web non implémentée' });
     let providerMessages;
@@ -75,6 +78,7 @@ function createChatHandler({ authenticateRequest: authenticate, getCreditCounter
         model,
         messages: providerMessages,
         maxOutput: PLANS[plan].maxOutput,
+        groqApiKey,
       });
     } catch {
       try {

@@ -2538,10 +2538,10 @@ textarea {
   inset: 0;
   width: min(92vw, 380px);
   height: fit-content;
-  max-height: none;
+  max-height: calc(100dvh - 32px);
   margin: auto;
   padding: 0;
-  overflow: visible;
+  overflow-y: auto;
   border: 0;
   border-radius: 16px;
   background: var(--surface);
@@ -2605,6 +2605,69 @@ textarea {
   width: 22px;
   height: 22px;
   accent-color: var(--accent);
+}
+
+.settings-groq {
+  margin: 20px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-muted);
+}
+
+.settings-groq label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.settings-groq input {
+  width: 100%;
+  height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.settings-groq input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.settings-groq-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.settings-groq-actions button {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.settings-groq-save {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.settings-groq-clear {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.settings-groq small {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .reduce-motion *,
