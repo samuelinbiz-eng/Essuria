@@ -71,6 +71,7 @@ test('api/chat réserve puis règle les crédits après la réponse IA', async (
   assert.deepEqual(providerMessages.map((message) => message.role), ['system', 'user']);
   assert.match(providerMessages[0].content, /assistant IA qui comprend la demande/);
   assert.doesNotMatch(providerMessages[0].content, /analyze_file/);
+  assert.doesNotMatch(providerMessages[0].content, /Interdiction d'invention/);
   assert.equal(providerTools, undefined);
   assert.equal(calls.settle.length, 1);
   assert.deepEqual(calls.settle[0].details, { inputTokens: 10, outputTokens: 5 });
@@ -278,6 +279,7 @@ test('api/chat transmet une pièce jointe directement sans appel d’outil', asy
   assert.equal(res.statusCode, 200);
   assert.equal(providerCalls, 1);
   assert.equal(providerTools, undefined);
+  assert.match(providerMessages[0].content, /Interdiction d'invention/);
   assert.match(providerMessages.at(-1).content, /Contenu du fichier/);
   assert.equal(JSON.parse(res.body).message, 'Résumé du fichier');
 });

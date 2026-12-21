@@ -4,8 +4,8 @@ const { createFirestoreCreditCounter } = require('../server/firestoreCreditCount
 const { callAIProvider, GROQ_MODEL_ID } = require('../server/aiProvider');
 const { PLANS } = require('../server/creditRules');
 const { normalizeChatInput, estimateInputTokens } = require('../server/chatUtils');
-const { SYSTEM_PROMPT } = require('../server/systemPrompt');
-const { parseFileOperations } = require('../fileOperationsUtils');
+const { GENERAL_PROMPT, SYSTEM_PROMPT } = require('../server/systemPrompt');
+const { hasExplicitFileReference, parseFileOperations } = require('../fileOperationsUtils');
 const { normalizeAssistantContent } = require('../responseUtils');
 const { getCreditHttpError } = require('../server/creditHttp');
 const { sendJson, parseJsonBody } = require('../server/apiUtils');
@@ -57,9 +57,12 @@ function createChatHandler({ authenticateRequest: authenticate, getCreditCounter
     const isGuestGroq = !decoded && canUseGuestGroq;
     let providerMessages;
     try {
+      const normalizedMessages = normalizeChatInput({ messages, attachments });
+      const hasFileContext = (Array.isArray(attachments) && attachments.length > 0)
+        || hasExplicitFileReference(normalizedMessages[normalizedMessages.length - 1].content);
       providerMessages = [
-        { role: 'system', content: SYSTEM_PROMPT },
-        ...normalizeChatInput({ messages, attachments }),
+        { role: 'system', content: hasFileContext ? SYSTEM_PROMPT : GENERAL_PROMPT },
+        ...normalizedMessages,
       ];
     } catch (error) {
       return sendJson(res, 400, { error: error.message });

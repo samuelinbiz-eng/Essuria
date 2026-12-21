@@ -1102,6 +1102,10 @@ function buildChatHistory(conversationId, replaceMetadata, text) {
   return history;
 }
 
+function hasExplicitFileReference(text) {
+  return Boolean(window.EssuriaFiles?.hasExplicitFileReference?.(text));
+}
+
 async function sendChatMessage(text, currentAttachments, token, version, replaceArticle = null, model = selectedModelId) {
   const replaceMetadata = replaceArticle ? messageMetadata.get(replaceArticle) : null;
   const conversationId = replaceMetadata?.conversationId || activeConversationId;
@@ -1110,7 +1114,7 @@ async function sendChatMessage(text, currentAttachments, token, version, replace
     model,
     messages: buildChatHistory(conversationId, replaceMetadata, text),
     attachments: window.EssuriaWorkspace?.getRequestAttachments
-      ? window.EssuriaWorkspace.getRequestAttachments(currentAttachments)
+      ? window.EssuriaWorkspace.getRequestAttachments(currentAttachments, hasExplicitFileReference(text))
       : currentAttachments.map(({ dataUrl, ...attachment }) => attachment),
     useSearch: false,
   };

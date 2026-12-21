@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { applyFileOperations, normalizeFilePath, parseFileOperations } = require('../fileOperationsUtils.js');
+const { applyFileOperations, hasExplicitFileReference, isTextWorkspaceFile, normalizeFilePath, parseFileOperations } = require('../fileOperationsUtils.js');
 
 test('parseFileOperations lit les opérations structurées et les blocs JSON', () => {
   const content = '```json\n{"operations":[{"action":"create","path":"src/app.js","content":"console.log(1)"},{"action":"modify","path":"src/app.js","patches":[{"find":"1","replace":"2"}]}]}\n```';
@@ -45,4 +45,17 @@ test('applyFileOperations protège les fichiers existants et signale les patches
   const repeatedAgain = applyFileOperations(repeated.files, [{ action: 'update', path: 'note.txt', patches: [{ find: 'Bonjour', replace: 'Salut' }] }]);
   assert.deepEqual(repeatedAgain.errors, []);
   assert.equal(repeatedAgain.files[0].content, 'Salut');
+});
+
+test('hasExplicitFileReference distingue une salutation d’une demande de fichier', () => {
+  assert.equal(hasExplicitFileReference('Salut robotique'), false);
+  assert.equal(hasExplicitFileReference('Modifie notes.txt'), true);
+  assert.equal(hasExplicitFileReference('Analyse le script Python'), true);
+});
+
+test('isTextWorkspaceFile exclut les PDF et les fichiers binaires', () => {
+  assert.equal(isTextWorkspaceFile({ path: 'notes.txt' }), true);
+  assert.equal(isTextWorkspaceFile({ path: 'script.py' }), true);
+  assert.equal(isTextWorkspaceFile({ path: 'notes.pdf' }), false);
+  assert.equal(isTextWorkspaceFile({ path: 'photo.png' }), false);
 });

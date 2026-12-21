@@ -152,14 +152,14 @@
     }
   }
 
-  function getRequestAttachments(currentAttachments) {
+  function getRequestAttachments(currentAttachments, includeWorkspace = false) {
     const current = (Array.isArray(currentAttachments) ? currentAttachments : []).slice(0, 5).map(({ dataUrl, ...item }) => item);
     const localCount = Math.max(0, 5 - current.length);
-    const local = (localCount > 0 ? files.slice(-localCount) : []).map((file) => ({
+    const local = includeWorkspace && localCount > 0 ? files.slice(-localCount).map((file) => ({
       name: file.path,
       type: file.type || utils.inferType(file.path),
       content: file.content,
-    })).filter((file) => file.content.length <= maxContextContent);
+    })).filter((file) => utils.isTextWorkspaceFile(file) && file.content.length <= maxContextContent) : [];
     const byName = new Map();
     local.forEach((file) => byName.set(file.name, file));
     current.forEach((file) => byName.set(file.name, file));

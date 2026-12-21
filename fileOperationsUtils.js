@@ -151,5 +151,16 @@
     return { files: result, errors };
   }
 
-  return { applyFileOperations, inferType, normalizeFilePath, parseFileOperations };
+  function hasExplicitFileReference(value) {
+    const text = String(value || '');
+    return /(?:^|[\s(])(?:[\w.-]+\/)*[\w.-]+\.(?:txt|md|csv|json|py|js|ts|html|css|xml|svg|pdf)\b/i.test(text)
+      || /\b(?:fichiers?|scripts?|code source|document PDF)\b/i.test(text);
+  }
+
+  function isTextWorkspaceFile(file) {
+    const extension = String(file?.path || file?.name || '').split('.').pop().toLowerCase();
+    return ['txt', 'md', 'csv', 'json', 'py', 'js', 'ts', 'html', 'css', 'xml', 'svg'].includes(extension);
+  }
+
+  return { applyFileOperations, hasExplicitFileReference, inferType, isTextWorkspaceFile, normalizeFilePath, parseFileOperations };
 });
