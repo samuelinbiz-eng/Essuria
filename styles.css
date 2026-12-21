@@ -2100,9 +2100,9 @@ textarea {
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6.8px;
   width: 100%;
-  padding: 2px 0;
+  padding: 1.7px 0;
   overflow-x: auto;
 }
 
@@ -2110,10 +2110,10 @@ textarea {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 44px;
-  width: 44px;
-  min-height: 44px;
-  padding: 8px;
+  flex: 0 0 37.4px;
+  width: 37.4px;
+  min-height: 37.4px;
+  padding: 6.8px;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -2127,14 +2127,14 @@ textarea {
 
 .model-provider-button > .model-logo,
 .model-provider-button > .model-provider-mark {
-  width: 26px;
-  height: 26px;
+  width: 22.1px;
+  height: 22.1px;
   flex: 0 0 auto;
 }
 
 .model-provider-mark svg {
-  width: 18px;
-  height: 18px;
+  width: 15.3px;
+  height: 15.3px;
 }
 
 .model-provider-panel {
