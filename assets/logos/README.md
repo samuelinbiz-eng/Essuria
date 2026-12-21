@@ -8,3 +8,8 @@ Les logos sont utilisés pour identifier les fournisseurs inclus dans le PDF d�
 - `google.svg` : [Google Gemini icon 2025](https://commons.wikimedia.org/wiki/File:Google_Gemini_icon_2025.svg), CC0.
 - `openai.svg` : [OpenAI logo 2025 (symbol)](https://commons.wikimedia.org/wiki/File:OpenAI_logo_2025_(symbol).svg), domaine public avec marque déposée.
 - `grok.svg` : [Grok icon](https://commons.wikimedia.org/wiki/File:Grok-icon.svg), CC0.
+- `qwen.png` : [icône officielle Qwen Chat](https://assets.alicdn.com/g/qwenweb/qwen-chat-fe/0.3.67/favicon.png), marque Alibaba / Qwen.
+- `xiaomi.svg` : [icône officielle Xiaomi](https://mimo.xiaomi.com/mimo-v2-pro/assets/logos/xiaomi.svg), marque Xiaomi.
+- `deepseek.ico` : [favicon officiel DeepSeek](https://deepseek.com/favicon.ico), marque DeepSeek.
+- `zhipu.svg` : [logo officiel Z.ai](https://mintcdn.com/zhipu-32152247/B_E8wI-eiNa1QlPV/logo/dark.svg), marque Zhipu / Z.ai.
+- `kimi.svg` : [icône K_ONLY du guide de marque officiel KIMI](https://moonshotai.github.io/Branding-Guide/scenarios/04-k-only/k-only-light.svg), marque Moonshot AI.

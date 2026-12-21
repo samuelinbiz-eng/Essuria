@@ -55,26 +55,26 @@ const PLAN_QUOTA_LABELS = Object.freeze({
 const MODEL_CATALOG = Object.freeze([
   { id: 'claude-haiku-5-5', label: 'Haiku 5.5', provider: 'Anthropic', logo: 'assets/logos/claude.svg', rate: 1, plan: 'gratuit' },
   { id: 'gpt-6-luna', label: 'GPT-6 Luna', provider: 'OpenAI', logo: 'assets/logos/openai.svg', rate: 1, plan: 'gratuit' },
-  { id: 'qwen3.8-flash', label: 'Qwen3.8 Flash', provider: 'Alibaba', rate: 1, plan: 'standard' },
+  { id: 'qwen3.8-flash', label: 'Qwen3.8 Flash', provider: 'Alibaba', logo: 'assets/logos/qwen.png', rate: 1, plan: 'standard' },
   { id: 'llama-4-scout', label: 'Llama 4 Scout', provider: 'Meta', logo: 'assets/logos/meta.svg', rate: 2, plan: 'gratuit' },
   { id: 'mistral-small-4', label: 'Mistral Small 4', provider: 'Mistral', logo: 'assets/logos/mistral.svg', rate: 2, plan: 'gratuit' },
-  { id: 'mimo-v2.6-pro', label: 'MiMo V2.6 Pro', provider: 'Xiaomi', rate: 2, plan: 'standard' },
+  { id: 'mimo-v2.6-pro', label: 'MiMo V2.6 Pro', provider: 'Xiaomi', logo: 'assets/logos/xiaomi.svg', rate: 2, plan: 'standard' },
   { id: 'llama-4-maverick', label: 'Llama 4 Maverick', provider: 'Meta', logo: 'assets/logos/meta.svg', rate: 3, plan: 'pro' },
-  { id: 'deepseek-flash', label: 'DeepSeek V4.1 Flash', provider: 'DeepSeek', rate: 3, plan: 'standard' },
+  { id: 'deepseek-flash', label: 'DeepSeek V4.1 Flash', provider: 'DeepSeek', logo: 'assets/logos/deepseek.ico', rate: 3, plan: 'standard' },
   { id: 'grok-4-3', label: 'Grok 4.3', provider: 'xAI', logo: 'assets/logos/grok.svg', rate: 6, plan: 'standard' },
   { id: 'mistral-large-4', label: 'Mistral Large 4', provider: 'Mistral', logo: 'assets/logos/mistral.svg', rate: 9, plan: 'pro' },
-  { id: 'deepseek-v4-pro', label: 'DeepSeek V4 Pro', provider: 'DeepSeek', rate: 9, plan: 'pro' },
+  { id: 'deepseek-v4-pro', label: 'DeepSeek V4 Pro', provider: 'DeepSeek', logo: 'assets/logos/deepseek.ico', rate: 9, plan: 'pro' },
   { id: 'gpt-6.1-terra', label: 'GPT-6.1 Terra', provider: 'OpenAI', logo: 'assets/logos/openai.svg', rate: 10, plan: 'standard' },
-  { id: 'qwen4-max', label: 'Qwen4 Max', provider: 'Alibaba', rate: 10, plan: 'pro' },
-  { id: 'glm-5.2', label: 'GLM 5.2', provider: 'Zhipu', rate: 10, plan: 'pro' },
+  { id: 'qwen4-max', label: 'Qwen4 Max', provider: 'Alibaba', logo: 'assets/logos/qwen.png', rate: 10, plan: 'pro' },
+  { id: 'glm-5.2', label: 'GLM 5.2', provider: 'Zhipu', logo: 'assets/logos/zhipu.svg', rate: 10, plan: 'pro' },
   { id: 'grok-4-7', label: 'Grok 4.7', provider: 'xAI', logo: 'assets/logos/grok.svg', rate: 13, plan: 'pro' },
   { id: 'gemini-3-7-flash', label: 'Gemini 3.7 Flash', provider: 'Google', logo: 'assets/logos/google.svg', rate: 15, plan: 'pro' },
-  { id: 'kimi-k3.1-pro', label: 'Kimi K3.1 Pro', provider: 'Moonshot', rate: 20, plan: 'pro' },
+  { id: 'kimi-k3.1-pro', label: 'Kimi K3.1 Pro', provider: 'Moonshot', logo: 'assets/logos/kimi.svg', rate: 20, plan: 'pro' },
   { id: 'gpt-6.1-sol', label: 'GPT-6.1 Sol', provider: 'OpenAI', logo: 'assets/logos/openai.svg', rate: 20, plan: 'pro' },
   { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5', provider: 'Anthropic', logo: 'assets/logos/claude.svg', rate: 30, plan: 'pro' },
   { id: 'claude-fable-5-2', label: 'Claude Fable 5.2', provider: 'Anthropic', logo: 'assets/logos/claude.svg', rate: 80, plan: 'premium' },
   { id: 'gpt-6-3-astra', label: 'GPT-6.3 Astra', provider: 'OpenAI', logo: 'assets/logos/openai.svg', rate: 80, plan: 'premium' },
-]);
+].sort((a, b) => PLAN_RANK[a.plan] - PLAN_RANK[b.plan] || a.label.localeCompare(b.label, 'fr')));
 
 function setMenu(open) {
   sideMenu.classList.toggle('is-open', open);

@@ -2135,6 +2135,23 @@ textarea {
   font-weight: 700;
 }
 
+.desktop-new-chat,
+.menu-new-chat {
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 54px;
+  padding: 14px 18px;
+  font-size: 17px;
+}
+
+.desktop-new-chat svg,
+.menu-new-chat svg {
+  width: 22px;
+  height: 22px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
