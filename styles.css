@@ -85,6 +85,29 @@ textarea:focus-visible {
   padding: 18px 18px 12px;
 }
 
+#menuButton,
+.topbar-context,
+.topbar-new-chat,
+#accountButton {
+  grid-row: 1;
+}
+
+#menuButton {
+  grid-column: 1;
+}
+
+.topbar-context {
+  grid-column: 2;
+}
+
+.topbar-new-chat {
+  grid-column: 3;
+}
+
+#accountButton {
+  grid-column: 4;
+}
+
 .icon-button {
   display: inline-flex;
   align-items: center;
@@ -1144,10 +1167,12 @@ textarea:focus-visible {
   opacity: 0.5;
 }
 
-.auth-provider svg {
-  width: 18px;
-  height: 18px;
+.auth-provider svg,
+.auth-provider img {
+  width: 24px;
+  height: 24px;
   flex: 0 0 auto;
+  object-fit: contain;
 }
 
 .auth-divider {
@@ -2364,9 +2389,12 @@ textarea {
   font-size: 12px;
 }
 
-.auth-provider svg {
-  width: 16px;
-  height: 16px;
+.auth-provider svg,
+.auth-provider img {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  object-fit: contain;
 }
 
 .auth-divider {
