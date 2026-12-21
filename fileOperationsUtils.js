@@ -37,8 +37,11 @@
   function parseJson(content) {
     const trimmed = String(content || '').trim();
     if (!trimmed) return null;
-    const fenced = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
-    const candidates = fenced ? [fenced[1], trimmed] : [trimmed];
+    const fencedBlocks = [...trimmed.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)].map((match) => match[1]);
+    const start = trimmed.indexOf('{');
+    const end = trimmed.lastIndexOf('}');
+    const candidates = [...fencedBlocks, trimmed];
+    if (start >= 0 && end > start) candidates.push(trimmed.slice(start, end + 1));
     for (const candidate of candidates) {
       try {
         const parsed = JSON.parse(candidate);
@@ -109,6 +112,10 @@
         continue;
       }
       const index = result.findIndex((file) => file.path === operation.path);
+      if (operation.action !== 'delete' && !isTextWorkspaceFile(operation)) {
+        errors.push(`Le format de ${operation.path} n’est pas pris en charge pour la création ou la modification.`);
+        continue;
+      }
       if (operation.action === 'create') {
         if (index >= 0) {
           if (result[index].content !== operation.content) errors.push(`Le fichier ${operation.path} existe déjà.`);
@@ -153,8 +160,11 @@
 
   function hasExplicitFileReference(value) {
     const text = String(value || '');
+    const fileAction = /\b(?:crée|créer|modifie|modifier|génère|générer|transforme|supprime|efface|fabrique)(?=\s|$|[.,!?;:])/i.test(text);
+    const sourceWord = /\b(?:code|python|javascript|typescript|java|php|ruby|sql)\b/i.test(text);
     return /(?:^|[\s(])(?:[\w.-]+\/)*[\w.-]+\.(?:txt|md|csv|json|py|js|ts|html|css|xml|svg|pdf)\b/i.test(text)
-      || /\b(?:fichiers?|scripts?|code source|document PDF)\b/i.test(text);
+      || /\b(?:fichiers?|scripts?|documents?|code source|pdf|txt|csv|json|html|css|xml|svg)\b/i.test(text)
+      || (fileAction && sourceWord);
   }
 
   function isTextWorkspaceFile(file) {

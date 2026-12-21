@@ -6,12 +6,17 @@ function firstText(...values) {
 function normalizeAssistantContent(content) {
   if (typeof content !== 'string') return content;
   const trimmed = content.trim();
-  const looksStructured = trimmed.startsWith('{') || trimmed.startsWith('[') || /^```(?:json)?/i.test(trimmed);
+  const looksStructured = trimmed.includes('{') || trimmed.includes('[') || /^```(?:json)?/i.test(trimmed);
   if (!looksStructured) return content;
   const withoutFence = trimmed.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  const fencedBlocks = [...trimmed.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)].map((match) => match[1]);
+  const start = trimmed.indexOf('{');
+  const end = trimmed.lastIndexOf('}');
+  const candidates = [...fencedBlocks, trimmed, withoutFence];
+  if (start >= 0 && end > start) candidates.push(trimmed.slice(start, end + 1));
   let parsed;
   let parsedSuccessfully = false;
-  for (const candidate of [trimmed, withoutFence]) {
+  for (const candidate of candidates) {
     try {
       parsed = JSON.parse(candidate);
       parsedSuccessfully = true;

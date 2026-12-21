@@ -9,6 +9,9 @@ test('parseFileOperations lit les opérations structurées et les blocs JSON', (
   assert.equal(operations[0].action, 'create');
   assert.equal(operations[1].action, 'update');
   assert.deepEqual(parseFileOperations('Bonjour'), []);
+  const wrapped = parseFileOperations(`Voici le fichier demandé :\n${JSON.stringify({ operations: [{ action: 'create', path: 'note.txt', content: 'Bonjour' }] })}\nC’est fait.`);
+  assert.equal(wrapped.length, 1);
+  assert.equal(wrapped[0].path, 'note.txt');
 });
 
 test('normalizeFilePath refuse les chemins absolus et la traversée de dossiers', () => {
@@ -51,6 +54,9 @@ test('hasExplicitFileReference distingue une salutation d’une demande de fichi
   assert.equal(hasExplicitFileReference('Salut robotique'), false);
   assert.equal(hasExplicitFileReference('Modifie notes.txt'), true);
   assert.equal(hasExplicitFileReference('Analyse le script Python'), true);
+  assert.equal(hasExplicitFileReference('Crée un PDF'), true);
+  assert.equal(hasExplicitFileReference('Génère du code Python'), true);
+  assert.equal(hasExplicitFileReference('Crée un document Word'), true);
 });
 
 test('isTextWorkspaceFile exclut les PDF et les fichiers binaires', () => {
@@ -58,4 +64,10 @@ test('isTextWorkspaceFile exclut les PDF et les fichiers binaires', () => {
   assert.equal(isTextWorkspaceFile({ path: 'script.py' }), true);
   assert.equal(isTextWorkspaceFile({ path: 'notes.pdf' }), false);
   assert.equal(isTextWorkspaceFile({ path: 'photo.png' }), false);
+});
+
+test('applyFileOperations refuse de fabriquer un faux fichier binaire', () => {
+  const result = applyFileOperations([], [{ action: 'create', path: 'notes.pdf', content: '%PDF-factice' }]);
+  assert.equal(result.files.length, 0);
+  assert.match(result.errors[0], /format.*pas pris en charge/);
 });

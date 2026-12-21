@@ -3106,6 +3106,7 @@ textarea {
 
 .workspace-operation-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -3123,6 +3124,18 @@ textarea {
   color: #3574a5;
   cursor: pointer;
   font: inherit;
+}
+
+.workspace-operation-row button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.workspace-operation-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
 }
 
 .workspace-operation-error {

@@ -118,18 +118,24 @@
     setStatus('Fichier enregistré localement.');
   }
 
-  function downloadFile() {
-    const file = files.find((item) => item.path === selectedPath);
-    if (!file || typeof URL.createObjectURL !== 'function') return;
-    const blob = new Blob([file.content], { type: file.type || utils.inferType(file.path) });
+  function downloadWorkspaceFile(path, fallbackContent) {
+    const file = files.find((item) => item.path === path);
+    const content = file ? file.content : fallbackContent;
+    if (typeof content !== 'string' || typeof URL.createObjectURL !== 'function') return false;
+    const blob = new Blob([content], { type: file?.type || utils.inferType(path) });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = file.path.split('/').pop();
+    link.download = path.split('/').pop();
     document.body.append(link);
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
+    return true;
+  }
+
+  function downloadFile() {
+    downloadWorkspaceFile(selectedPath);
   }
 
   function addAttachments(items) {
@@ -187,13 +193,29 @@
     operations.forEach((operation) => {
       const row = document.createElement('div');
       row.className = 'workspace-operation-row';
+      const operationErrors = errors.filter((error) => error.includes(operation.path));
       const label = document.createElement('span');
-      label.textContent = `${labels[operation.action] || operation.action} · ${operation.path}`;
+      label.textContent = `${operationErrors.length ? 'Opération impossible' : labels[operation.action] || operation.action} · ${operation.path}`;
+      const actions = document.createElement('div');
+      actions.className = 'workspace-operation-actions';
+      const hasFile = files.some((file) => file.path === operation.path);
+      const canDownload = operation.action !== 'delete' && operationErrors.length === 0
+        && utils.isTextWorkspaceFile(operation) && (hasFile || typeof operation.content === 'string');
+      if (operation.action !== 'delete') {
+        const download = document.createElement('button');
+        download.type = 'button';
+        download.textContent = 'Télécharger';
+        download.disabled = !canDownload;
+        download.title = canDownload ? `Télécharger ${operation.path}` : 'Téléchargement indisponible pour ce fichier.';
+        download.addEventListener('click', () => downloadWorkspaceFile(operation.path, operation.content));
+        actions.append(download);
+      }
       const open = document.createElement('button');
       open.type = 'button';
       open.textContent = 'Ouvrir';
       open.addEventListener('click', () => openWorkspace(operation.path));
-      row.append(label, open);
+      actions.append(open);
+      row.append(label, actions);
       container.append(row);
     });
     errors.forEach((error) => {
