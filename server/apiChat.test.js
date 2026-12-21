@@ -179,3 +179,72 @@ test('api/chat transmet la clé Groq sans l’ajouter aux réservations', async 
   assert.equal(providerArgs.groqApiKey, 'request-key');
   assert.equal(calls.reserve[0].groqApiKey, undefined);
 });
+
+test('api/chat autorise le Groq invité avec une clé sans crédits', async () => {
+  const calls = { reserve: [], settle: [], remaining: [] };
+  let providerArgs;
+  let authCalls = 0;
+  const handler = createChatHandler({
+    authenticateRequest: async () => {
+      authCalls += 1;
+      throw new Error('auth non attendue');
+    },
+    getCreditCounter: () => { throw new Error('counter non attendu'); },
+    callAIProvider: async (args) => {
+      providerArgs = args;
+      return { content: 'ok', usage: { inputTokens: 1, outputTokens: 1 } };
+    },
+  });
+  const req = createRequest({
+    plan: 'premium',
+    model: 'gpt-oss-120b',
+    messages: [{ role: 'user', content: 'Bonjour' }],
+    groqApiKey: 'guest-key',
+  });
+  delete req.headers.authorization;
+  const res = createResponse();
+  await handler(req, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(authCalls, 0);
+  assert.equal(providerArgs.groqApiKey, 'guest-key');
+  assert.equal(providerArgs.maxOutput, 1000);
+  assert.equal(calls.reserve.length, 0);
+  assert.equal(JSON.parse(res.body).remaining, null);
+});
+
+test('api/chat refuse le Groq invité sans clé et les autres modèles sans compte', async () => {
+  let providerCalls = 0;
+  const handler = createChatHandler({
+    authenticateRequest: async () => {
+      const error = new Error('Jeton Bearer manquant');
+      error.statusCode = 401;
+      throw error;
+    },
+    getCreditCounter: () => { throw new Error('counter non attendu'); },
+    callAIProvider: async () => {
+      providerCalls += 1;
+      return { content: 'ok', usage: {} };
+    },
+  });
+  const bodies = [
+    {
+      plan: 'gratuit',
+      model: 'gpt-oss-120b',
+      messages: [{ role: 'user', content: 'Bonjour' }],
+    },
+    {
+      plan: 'gratuit',
+      model: 'claude-haiku-5-5',
+      messages: [{ role: 'user', content: 'Bonjour' }],
+      groqApiKey: 'guest-key',
+    },
+  ];
+  for (const body of bodies) {
+    const req = createRequest(body);
+    delete req.headers.authorization;
+    const res = createResponse();
+    await handler(req, res);
+    assert.equal(res.statusCode, 401);
+  }
+  assert.equal(providerCalls, 0);
+});

@@ -107,6 +107,17 @@ function setAnimationsEnabled(enabled) {
   } catch {}
 }
 
+function isGroqModel(model = selectedModelId) {
+  return MODEL_CATALOG.find((item) => item.id === model)?.provider === 'Groq';
+}
+
+function openGroqSettings() {
+  groqApiKeyInput.value = '';
+  updateGroqKeyStatus();
+  if (!settingsDialog.open) settingsDialog.showModal();
+  groqApiKeyInput.focus();
+}
+
 function updateGroqKeyStatus() {
   groqKeyStatus.textContent = groqApiKey
     ? 'Clé Groq active pour ce test, non enregistrée et envoyée uniquement avec les requêtes Groq.'
@@ -961,15 +972,14 @@ async function sendChatMessage(text, currentAttachments, token, version, replace
     attachments: currentAttachments,
     useSearch: false,
   };
-  const modelConfig = MODEL_CATALOG.find((item) => item.id === model);
-  if (modelConfig?.provider === 'Groq' && groqApiKey) {
+  if (isGroqModel(model) && groqApiKey) {
     requestBody.groqApiKey = groqApiKey;
   }
   const response = await fetch('/api/chat', {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     body: JSON.stringify(requestBody),
   });
@@ -1004,16 +1014,22 @@ async function regenerateAssistantMessage(article) {
   const metadata = messageMetadata.get(article);
   if (!metadata) return;
   const version = conversationVersion;
+  const model = metadata.model || selectedModelId;
   const token = await getAuthToken();
   if (version !== conversationVersion) return;
-  if (!token) {
+  const groqMode = isGroqModel(model);
+  if (!token && !groqMode) {
     window.essuriaAuth?.open();
+    return;
+  }
+  if (!token && groqMode && !groqApiKey) {
+    openGroqSettings();
     return;
   }
   isResponding = true;
   updateSendState();
   try {
-    await sendChatMessage(metadata.prompt, metadata.attachments, token, version, article, metadata.model || selectedModelId);
+    await sendChatMessage(metadata.prompt, metadata.attachments, token, version, article, model);
   } catch {
     return;
   } finally {
@@ -1176,9 +1192,15 @@ chatForm.addEventListener('submit', async (event) => {
   const text = messageInput.value.trim();
   const currentAttachments = [...attachments];
   if (!text && currentAttachments.length === 0) return;
+  const model = selectedModelId;
   const token = await getAuthToken();
-  if (!token) {
+  const groqMode = isGroqModel(model);
+  if (!token && !groqMode) {
     window.essuriaAuth?.open();
+    return;
+  }
+  if (!token && groqMode && !groqApiKey) {
+    openGroqSettings();
     return;
   }
   let conversation = getConversation(activeConversationId);
@@ -1203,7 +1225,7 @@ chatForm.addEventListener('submit', async (event) => {
   updateSendState();
   const version = conversationVersion;
   try {
-    await sendChatMessage(text, currentAttachments, token, version);
+    await sendChatMessage(text, currentAttachments, token, version, null, model);
   } catch {
     return;
   } finally {

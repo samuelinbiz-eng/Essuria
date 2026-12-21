@@ -1,7 +1,7 @@
 const { authenticateRequest } = require('../server/apiAuth');
 const { getFirestore } = require('../server/firebaseAdmin');
 const { createFirestoreCreditCounter } = require('../server/firestoreCreditCounter');
-const { callAIProvider } = require('../server/aiProvider');
+const { callAIProvider, GROQ_MODEL_ID } = require('../server/aiProvider');
 const { PLANS } = require('../server/creditRules');
 const { normalizeChatInput, estimateInputTokens } = require('../server/chatUtils');
 const { SYSTEM_PROMPT } = require('../server/systemPrompt');
@@ -23,13 +23,6 @@ function createChatHandler({ authenticateRequest: authenticate, getCreditCounter
       res.setHeader('Allow', 'POST');
       return sendJson(res, 405, { error: 'Méthode non autorisée' });
     }
-    let decoded;
-    try {
-      decoded = await authenticate(req);
-    } catch (error) {
-      const status = error.statusCode || 500;
-      return sendJson(res, status, { error: status === 500 ? 'Erreur serveur' : error.message });
-    }
     let body;
     try {
       body = await parseJsonBody(req);
@@ -42,6 +35,24 @@ function createChatHandler({ authenticateRequest: authenticate, getCreditCounter
     }
     if (!PLANS[plan]) return sendJson(res, 400, { error: 'Formule inconnue' });
     if (useSearch) return sendJson(res, 400, { error: 'Recherche web non implémentée' });
+    const isGroqRequest = model === GROQ_MODEL_ID;
+    const normalizedGroqApiKey = typeof groqApiKey === 'string' ? groqApiKey.trim() : groqApiKey;
+    const canUseGuestGroq = isGroqRequest && Boolean(normalizedGroqApiKey);
+    let decoded = null;
+    if (!canUseGuestGroq || req.headers.authorization) {
+      try {
+        decoded = await authenticate(req);
+      } catch (error) {
+        if (!canUseGuestGroq) {
+          const status = error.statusCode || 500;
+          return sendJson(res, status, { error: status === 500 ? 'Erreur serveur' : error.message });
+        }
+      }
+    }
+    if (!decoded && !canUseGuestGroq) {
+      return sendJson(res, 401, { error: 'Authentification requise' });
+    }
+    const isGuestGroq = !decoded && canUseGuestGroq;
     let providerMessages;
     try {
       providerMessages = [
@@ -53,51 +64,57 @@ function createChatHandler({ authenticateRequest: authenticate, getCreditCounter
     }
     const inputTokens = estimateInputTokens(providerMessages);
     let counter;
-    try {
-      counter = getCreditCounter();
-    } catch {
-      return sendJson(res, 500, { error: 'Erreur serveur' });
-    }
     let reservation;
-    try {
-      reservation = await counter.reserve({
-        userId: decoded.uid,
-        plan,
-        model,
-        inputTokens,
-        useSearch: false,
-      });
-    } catch (error) {
-      const creditError = getCreditHttpError(error);
-      if (creditError) return sendJson(res, creditError.status, creditError.body);
-      return sendJson(res, 500, { error: 'Erreur serveur' });
+    if (!isGuestGroq) {
+      try {
+        counter = getCreditCounter();
+      } catch {
+        return sendJson(res, 500, { error: 'Erreur serveur' });
+      }
+      try {
+        reservation = await counter.reserve({
+          userId: decoded.uid,
+          plan,
+          model,
+          inputTokens,
+          useSearch: false,
+        });
+      } catch (error) {
+        const creditError = getCreditHttpError(error);
+        if (creditError) return sendJson(res, creditError.status, creditError.body);
+        return sendJson(res, 500, { error: 'Erreur serveur' });
+      }
     }
     let result;
     try {
       result = await callProvider({
         model,
         messages: providerMessages,
-        maxOutput: PLANS[plan].maxOutput,
-        groqApiKey,
+        maxOutput: isGuestGroq ? PLANS.gratuit.maxOutput : PLANS[plan].maxOutput,
+        groqApiKey: normalizedGroqApiKey,
       });
     } catch {
-      try {
-        await counter.settle(reservation, { now: Date.now() });
-      } catch {}
+      if (!isGuestGroq) {
+        try {
+          await counter.settle(reservation, { now: Date.now() });
+        } catch {}
+      }
       return sendJson(res, 503, { error: 'Service IA indisponible' });
     }
-    try {
-      await counter.settle(reservation, {
-        inputTokens: result.usage.inputTokens,
-        outputTokens: result.usage.outputTokens,
-      });
-    } catch {
-      return sendJson(res, 500, { error: 'Impossible de finaliser les crédits' });
-    }
     let remaining = null;
-    try {
-      remaining = await counter.remaining(decoded.uid, plan);
-    } catch {}
+    if (!isGuestGroq) {
+      try {
+        await counter.settle(reservation, {
+          inputTokens: result.usage.inputTokens,
+          outputTokens: result.usage.outputTokens,
+        });
+      } catch {
+        return sendJson(res, 500, { error: 'Impossible de finaliser les crédits' });
+      }
+      try {
+        remaining = await counter.remaining(decoded.uid, plan);
+      } catch {}
+    }
     return sendJson(res, 200, {
       message: result.content,
       usage: result.usage,

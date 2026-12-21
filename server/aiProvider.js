@@ -50,4 +50,4 @@ function createAIProvider({ fetchImpl = globalThis.fetch, env = process.env } = 
   };
 }
 
-module.exports = { callAIProvider: createAIProvider(), createAIProvider };
+module.exports = { callAIProvider: createAIProvider(), createAIProvider, GROQ_MODEL_ID };

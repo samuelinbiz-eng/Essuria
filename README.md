@@ -76,6 +76,8 @@ Pour le fournisseur IA compatible OpenAI, configurez sur Vercel :
 
 Pour une configuration permanente, renseigne `GROQ_API_KEY` sur Vercel. Tu peux aussi saisir la clé dans **Paramètres** : elle reste en mémoire, n’est ni affichée ni enregistrée et n’est envoyée qu’avec les requêtes Groq. Ne la committe jamais.
 
+Le chat Groq sans compte fonctionne avec la clé saisie dans **Paramètres**. Pour les autres modèles, la connexion Firebase reste requise.
+
 Pour déployer avec la CLI Vercel :
 
 ```bash
