@@ -114,6 +114,23 @@ test('api/chat refuse une requête sans authentification', async () => {
   assert.equal(calls.reserve.length, 0);
 });
 
+test('api/chat refuse un corps JSON null sans exception', async () => {
+  let authCalls = 0;
+  const handler = createChatHandler({
+    authenticateRequest: async () => {
+      authCalls += 1;
+      return { uid: 'user-1' };
+    },
+    getCreditCounter: () => { throw new Error('counter non attendu'); },
+    callAIProvider: async () => { throw new Error('provider non attendu'); },
+  });
+  const res = createResponse();
+  await handler(createRequest('null'), res);
+  assert.equal(res.statusCode, 400);
+  assert.deepEqual(JSON.parse(res.body), { error: 'Corps JSON invalide' });
+  assert.equal(authCalls, 0);
+});
+
 test('api/chat retourne une erreur de quota avec la date de renouvellement', async () => {
   const calls = { reserve: [], settle: [], remaining: [] };
   const counter = createCounter(calls);

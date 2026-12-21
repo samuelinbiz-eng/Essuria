@@ -32,6 +32,9 @@ function createChatHandler({ authenticateRequest: authenticate, getCreditCounter
     } catch {
       return sendJson(res, 400, { error: 'Corps JSON invalide' });
     }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return sendJson(res, 400, { error: 'Corps JSON invalide' });
+    }
     const { plan = 'gratuit', model, messages, attachments, useSearch = false, groqApiKey } = body;
     if (groqApiKey !== undefined && (typeof groqApiKey !== 'string' || groqApiKey.length > 512)) {
       return sendJson(res, 400, { error: 'Clé API Groq invalide' });
