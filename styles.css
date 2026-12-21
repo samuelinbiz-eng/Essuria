@@ -2240,6 +2240,86 @@ textarea {
   color: #581c87;
 }
 
+.model-provider-panel {
+  animation: essuria-model-panel-in 0.22s ease backwards;
+}
+
+.model-provider-list {
+  animation: essuria-provider-list-in 0.24s ease backwards;
+}
+
+.model-provider-models .model-option {
+  animation: essuria-model-option-in 0.24s ease backwards;
+}
+
+.model-provider-models .model-option:nth-child(2) {
+  animation-delay: 35ms;
+}
+
+.model-provider-models .model-option:nth-child(3) {
+  animation-delay: 70ms;
+}
+
+.model-provider-models .model-option:nth-child(4) {
+  animation-delay: 105ms;
+}
+
+.model-provider-models .model-option:nth-child(5) {
+  animation-delay: 140ms;
+}
+
+.model-provider-models .model-option:nth-child(6) {
+  animation-delay: 175ms;
+}
+
+.model-provider-button,
+.model-option {
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.model-provider-button:hover {
+  transform: translateY(-2px);
+}
+
+.model-provider-button:active {
+  transform: scale(0.94);
+}
+
+.model-option:hover:not(:disabled) {
+  transform: translateX(3px);
+}
+
+@keyframes essuria-model-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes essuria-provider-list-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes essuria-model-option-in {
+  from {
+    transform: translateY(8px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

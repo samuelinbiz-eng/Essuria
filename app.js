@@ -36,9 +36,6 @@ const planEyebrow = document.querySelector('#planEyebrow');
 const planName = document.querySelector('#planName');
 const includedModels = document.querySelector('#includedModels');
 const trialEndsAtElement = document.querySelector('#trialEndsAt');
-const desktopPlanName = document.querySelector('#desktopPlanName');
-const desktopPlanDescription = document.querySelector('#desktopPlanDescription');
-const desktopPlanCard = document.querySelector('#desktopPlanCard');
 const planModelsCard = document.querySelector('#planModelsCard');
 let conversationVersion = 0;
 let isResponding = false;
@@ -50,12 +47,6 @@ let currentPlan = 'gratuit';
 
 const PLAN_RANK = Object.freeze({ gratuit: 0, standard: 1, pro: 2, premium: 3 });
 const PLAN_LABELS = Object.freeze({ gratuit: 'Gratuit', standard: 'Standard', pro: 'Pro', premium: 'Premium' });
-const PLAN_QUOTA_LABELS = Object.freeze({
-  gratuit: '20 000 crédits toutes les 2,5 h et 100 000 crédits par semaine.',
-  standard: '100 000 crédits toutes les 2,5 h et 1 000 000 crédits par semaine.',
-  pro: '350 000 crédits toutes les 2,5 h et 3 500 000 crédits par semaine.',
-  premium: '900 000 crédits toutes les 2,5 h et 9 000 000 crédits par semaine.',
-});
 const MODEL_CATALOG = Object.freeze([
   { id: 'claude-haiku-5-5', label: 'Haiku 5.5', provider: 'Anthropic', logo: 'assets/logos/claude.svg', rate: 1, plan: 'gratuit' },
   { id: 'gpt-6-luna', label: 'GPT-6 Luna', provider: 'OpenAI', logo: 'assets/logos/openai.svg', rate: 1, plan: 'gratuit' },
@@ -244,12 +235,6 @@ function renderPlanDetails() {
   const label = PLAN_LABELS[currentPlan];
   if (planEyebrow) planEyebrow.textContent = currentPlan === 'gratuit' ? 'Essai gratuit · 14 jours' : `Formule ${label}`;
   if (planName) planName.textContent = label;
-  if (desktopPlanName) desktopPlanName.textContent = label;
-  if (desktopPlanDescription) {
-    const trialLabel = currentPlan === 'gratuit' ? 'Essai de 14 jours · ' : '';
-    desktopPlanDescription.textContent = `${trialLabel}${PLAN_QUOTA_LABELS[currentPlan]}`;
-  }
-  if (desktopPlanCard) desktopPlanCard.setAttribute('data-plan', currentPlan);
   if (planModelsCard) planModelsCard.setAttribute('data-plan', currentPlan);
   if (!includedModels) return;
   includedModels.replaceChildren(...MODEL_CATALOG.filter(isModelAvailable).map((model) => {

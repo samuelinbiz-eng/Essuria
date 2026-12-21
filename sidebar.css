@@ -528,6 +528,80 @@
   color: #ffffff;
 }
 
+.sidebar-bottom {
+  width: 100%;
+  margin-top: 0;
+  padding-top: 12px;
+}
+
+.sidebar-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--sidebar-surface);
+  color: var(--sidebar-text);
+  text-align: left;
+}
+
+.sidebar-profile:hover {
+  background: var(--sidebar-hover);
+}
+
+.sidebar-profile .profile-avatar {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #e4e4e0;
+  color: #27272a;
+  font-size: 14px;
+}
+
+.sidebar-profile-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sidebar-profile-copy strong,
+.sidebar-profile-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-profile-copy strong {
+  font-size: 16.8px;
+  font-weight: 600;
+}
+
+.sidebar-profile-copy small {
+  color: var(--sidebar-muted);
+  font-size: 12px;
+}
+
+.sidebar-profile-action {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--sidebar-muted);
+}
+
+.menu-footer.sidebar-bottom {
+  padding-top: 12px;
+}
+
 @media (min-width: 900px) {
   .desktop-sidebar {
     display: flex;
