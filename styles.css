@@ -2138,8 +2138,8 @@ textarea {
   display: flex;
   flex-direction: row;
   align-items: center;
-  justify-content: center;
-  gap: 6.8px;
+  justify-content: flex-start;
+  gap: 4px;
   width: 100%;
   padding: 1.7px 0;
   overflow-x: auto;
@@ -2149,10 +2149,11 @@ textarea {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 37.4px;
-  width: 37.4px;
-  min-height: 37.4px;
-  padding: 6.8px;
+  flex: 1 1 30px;
+  width: auto;
+  min-width: 28px;
+  min-height: 36px;
+  padding: 4px;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -2166,8 +2167,8 @@ textarea {
 
 .model-provider-button > .model-logo,
 .model-provider-button > .model-provider-mark {
-  width: 22.1px;
-  height: 22.1px;
+  width: 20px;
+  height: 20px;
   flex: 0 0 auto;
 }
 
