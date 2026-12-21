@@ -2152,7 +2152,7 @@ textarea {
 }
 
 .model-menu {
-  width: min(560px, calc(100vw - 32px));
+  width: min(226.2px, calc(100vw - 32px));
   height: auto;
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
