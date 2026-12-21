@@ -107,3 +107,34 @@ test('createAIProvider privilégie la clé Groq fournie pour la requête', async
   await provider({ model: 'gpt-oss-120b', messages, maxOutput: 1000, groqApiKey: 'request-key' });
   assert.equal(authorization, 'Bearer request-key');
 });
+
+test('createAIProvider transmet les outils et retourne tool_calls', async () => {
+  const tools = [{ type: 'function', function: { name: 'analyze_file' } }];
+  let requestBody;
+  const provider = createAIProvider({
+    fetchImpl: async (url, options) => {
+      requestBody = JSON.parse(options.body);
+      return {
+        ok: true,
+        status: 200,
+        async json() {
+          return {
+            choices: [{
+              message: {
+                content: null,
+                tool_calls: [{ id: 'call-1', type: 'function', function: { name: 'analyze_file', arguments: '{}' } }],
+              },
+            }],
+            usage: { prompt_tokens: 2, output_tokens: 1 },
+          };
+        },
+      };
+    },
+    env: { AI_API_KEY: 'test-key', AI_MODEL_MAP: JSON.stringify({ 'claude-haiku-5-5': 'gpt-test' }) },
+  });
+  const result = await provider({ model: 'claude-haiku-5-5', messages, maxOutput: 1000, tools });
+  assert.deepEqual(requestBody.tools, tools);
+  assert.equal(requestBody.tool_choice, 'auto');
+  assert.equal(result.content, '');
+  assert.equal(result.toolCalls.length, 1);
+});

@@ -970,13 +970,27 @@ async function getAuthToken() {
   }
 }
 
+function buildChatHistory(conversationId, replaceMetadata, text) {
+  const conversation = getConversation(conversationId);
+  const messages = conversation?.messages || [];
+  const endIndex = replaceMetadata ? replaceMetadata.messageIndex : messages.length;
+  const history = messages.slice(0, endIndex).map((message) => ({
+    role: message.role,
+    content: message.content,
+  }));
+  if (!history.length || history[history.length - 1].role !== 'user') {
+    history.push({ role: 'user', content: text });
+  }
+  return history;
+}
+
 async function sendChatMessage(text, currentAttachments, token, version, replaceArticle = null, model = selectedModelId) {
   const replaceMetadata = replaceArticle ? messageMetadata.get(replaceArticle) : null;
   const conversationId = replaceMetadata?.conversationId || activeConversationId;
   const requestBody = {
     plan: currentPlan,
     model,
-    messages: [{ role: 'user', content: text }],
+    messages: buildChatHistory(conversationId, replaceMetadata, text),
     attachments: currentAttachments,
     useSearch: false,
   };

@@ -45,11 +45,13 @@ function createCounter(calls) {
 test('api/chat réserve puis règle les crédits après la réponse IA', async () => {
   const calls = { reserve: [], settle: [], remaining: [] };
   let providerMessages;
+  let providerTools;
   const handler = createChatHandler({
     authenticateRequest: async () => ({ uid: 'user-1' }),
     getCreditCounter: () => createCounter(calls),
-    callAIProvider: async ({ messages }) => {
+    callAIProvider: async ({ messages, tools }) => {
       providerMessages = messages;
+      providerTools = tools;
       return { content: JSON.stringify({ analysis: { summary: 'Bonjour !' } }), usage: { inputTokens: 10, outputTokens: 5 } };
     },
   });
@@ -67,7 +69,9 @@ test('api/chat réserve puis règle les crédits après la réponse IA', async (
   assert.equal(calls.reserve[0].userId, 'user-1');
   assert.ok(calls.reserve[0].inputTokens > 0);
   assert.deepEqual(providerMessages.map((message) => message.role), ['system', 'user']);
-  assert.match(providerMessages[0].content, /Format de sortie obligatoire/);
+  assert.match(providerMessages[0].content, /assistant IA qui comprend la demande/);
+  assert.doesNotMatch(providerMessages[0].content, /analyze_file/);
+  assert.equal(providerTools, undefined);
   assert.equal(calls.settle.length, 1);
   assert.deepEqual(calls.settle[0].details, { inputTokens: 10, outputTokens: 5 });
 });
@@ -247,4 +251,42 @@ test('api/chat refuse le Groq invité sans clé et les autres modèles sans comp
     assert.equal(res.statusCode, 401);
   }
   assert.equal(providerCalls, 0);
+});
+
+test('api/chat exécute l’analyse d’une pièce jointe avec un nouvel appel', async () => {
+  const calls = { reserve: [], settle: [], remaining: [] };
+  let providerCalls = 0;
+  let secondMessages;
+  const handler = createChatHandler({
+    authenticateRequest: async () => ({ uid: 'user-1' }),
+    getCreditCounter: () => createCounter(calls),
+    callAIProvider: async ({ messages, tools }) => {
+      providerCalls += 1;
+      if (providerCalls === 1) {
+        assert.equal(tools.length, 1);
+        return {
+          content: '',
+          toolCalls: [{
+            id: 'call-1',
+            type: 'function',
+            function: { name: 'analyze_file', arguments: JSON.stringify({ file_name: 'notes.txt' }) },
+          }],
+          usage: { inputTokens: 1, outputTokens: 1 },
+        };
+      }
+      secondMessages = messages;
+      return { content: 'Résumé du fichier', toolCalls: [], usage: { inputTokens: 1, outputTokens: 1 } };
+    },
+  });
+  const res = createResponse();
+  await handler(createRequest({
+    plan: 'gratuit',
+    model: 'claude-haiku-5-5',
+    messages: [{ role: 'user', content: 'Analyse ce fichier' }],
+    attachments: [{ name: 'notes.txt', type: 'text/plain', content: 'Contenu du fichier' }],
+  }), res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(providerCalls, 2);
+  assert.equal(secondMessages.at(-1).role, 'tool');
+  assert.equal(JSON.parse(res.body).message, 'Résumé du fichier');
 });

@@ -4,7 +4,8 @@ const { createFirestoreCreditCounter } = require('../server/firestoreCreditCount
 const { callAIProvider, GROQ_MODEL_ID } = require('../server/aiProvider');
 const { PLANS } = require('../server/creditRules');
 const { normalizeChatInput, estimateInputTokens } = require('../server/chatUtils');
-const { SYSTEM_PROMPT } = require('../server/systemPrompt');
+const { AGENT_PROMPT, FILE_AGENT_PROMPT } = require('../server/systemPrompt');
+const { agentTools, runAgent } = require('../server/agent');
 const { normalizeAssistantContent } = require('../responseUtils');
 const { getCreditHttpError } = require('../server/creditHttp');
 const { sendJson, parseJsonBody } = require('../server/apiUtils');
@@ -54,10 +55,11 @@ function createChatHandler({ authenticateRequest: authenticate, getCreditCounter
       return sendJson(res, 401, { error: 'Authentification requise' });
     }
     const isGuestGroq = !decoded && canUseGuestGroq;
+    const hasAttachments = Array.isArray(attachments) && attachments.length > 0;
     let providerMessages;
     try {
       providerMessages = [
-        { role: 'system', content: SYSTEM_PROMPT },
+        { role: 'system', content: hasAttachments ? FILE_AGENT_PROMPT : AGENT_PROMPT },
         ...normalizeChatInput({ messages, attachments }),
       ];
     } catch (error) {
@@ -88,11 +90,14 @@ function createChatHandler({ authenticateRequest: authenticate, getCreditCounter
     }
     let result;
     try {
-      result = await callProvider({
+      result = await runAgent({
+        callProvider,
         model,
         messages: providerMessages,
         maxOutput: isGuestGroq ? PLANS.gratuit.maxOutput : PLANS[plan].maxOutput,
         groqApiKey: normalizedGroqApiKey,
+        attachments: attachments || [],
+        tools: hasAttachments ? agentTools : undefined,
       });
     } catch {
       if (!isGuestGroq) {
