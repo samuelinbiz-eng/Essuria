@@ -1736,7 +1736,7 @@ textarea {
 .app-shell:has(.auth-dialog[open]) .primary-column,
 .app-shell:has(.auth-dialog[open]) .desktop-sidebar,
 .app-shell:has(.auth-dialog[open]) .desktop-aside {
-  transform: scale(0.98);
+  transform: scale(0.92);
   pointer-events: none;
 }
 

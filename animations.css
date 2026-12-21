@@ -1,0 +1,157 @@
+.icon-button,
+.model-button,
+.send-button,
+.desktop-upgrade,
+.menu-upgrade,
+.menu-auth-round,
+.auth-provider,
+.auth-submit,
+.auth-secondary {
+  animation: essuria-control-in 0.2s ease backwards;
+}
+
+.sidebar-tab,
+.sidebar-shortcut,
+.sidebar-search-row,
+.conversation-search-row,
+.sidebar-history-header,
+.sidebar-bottom,
+.desktop-new-chat,
+.menu-new-chat {
+  animation: essuria-sidebar-item-in 0.24s ease backwards;
+}
+
+.sidebar-tabs .sidebar-tab:nth-child(2),
+.sidebar-shortcuts .sidebar-shortcut:nth-child(2),
+.conversation-list .conversation-item:nth-child(2),
+.mobile-conversation-list .conversation-item:nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.sidebar-tabs .sidebar-tab:nth-child(3),
+.sidebar-shortcuts .sidebar-shortcut:nth-child(3),
+.conversation-list .conversation-item:nth-child(3),
+.mobile-conversation-list .conversation-item:nth-child(3) {
+  animation-delay: 90ms;
+}
+
+.sidebar-shortcuts .sidebar-shortcut:nth-child(4),
+.conversation-list .conversation-item:nth-child(4),
+.mobile-conversation-list .conversation-item:nth-child(4) {
+  animation-delay: 135ms;
+}
+
+.conversation-list .conversation-item:nth-child(5),
+.mobile-conversation-list .conversation-item:nth-child(5) {
+  animation-delay: 180ms;
+}
+
+.conversation-list .conversation-item:nth-child(6),
+.mobile-conversation-list .conversation-item:nth-child(6) {
+  animation-delay: 225ms;
+}
+
+.conversation-item {
+  animation: essuria-conversation-in 0.22s ease backwards;
+}
+
+.conversation-menu:not([hidden]) {
+  transform-origin: top right;
+  animation: essuria-pop-in 0.18s ease backwards;
+}
+
+.auth-dialog[open] .auth-header,
+.auth-dialog[open] .auth-intro,
+.auth-dialog[open] .auth-providers,
+.auth-dialog[open] .auth-divider,
+.auth-dialog[open] label,
+.auth-dialog[open] input,
+.auth-dialog[open] .auth-submit,
+.auth-dialog[open] .auth-secondary {
+  animation: essuria-auth-item-in 0.24s ease backwards;
+}
+
+.auth-providers .auth-provider:nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.auth-providers .auth-provider:nth-child(3) {
+  animation-delay: 90ms;
+}
+
+.desktop-aside .aside-card:nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.desktop-aside .aside-card:nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.desktop-aside .aside-card:nth-child(4) {
+  animation-delay: 180ms;
+}
+
+@keyframes essuria-control-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes essuria-sidebar-item-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes essuria-conversation-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes essuria-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes essuria-auth-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
