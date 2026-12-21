@@ -27,6 +27,7 @@ const MODEL_RATE = Object.freeze({
   'claude-sonnet-5-5': Object.freeze({ rate: 30, provider: 'anthropic' }),
   'claude-fable-5-2': Object.freeze({ rate: 80, provider: 'anthropic' }),
   'gpt-6-3-astra': Object.freeze({ rate: 80, provider: 'openai' }),
+  'gpt-oss-120b': Object.freeze({ rate: 0, provider: 'groq' }),
 });
 
 const TIER_GRATUIT = Object.freeze([
@@ -34,6 +35,7 @@ const TIER_GRATUIT = Object.freeze([
   'gpt-6-luna',
   'llama-4-scout',
   'mistral-small-4',
+  'gpt-oss-120b',
 ]);
 
 const TIER_STANDARD = Object.freeze([

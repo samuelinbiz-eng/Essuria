@@ -54,3 +54,37 @@ test('createAIProvider exige une correspondance de modèle', async () => {
   });
   await assert.rejects(provider({ model: 'claude-haiku-5-5', messages, maxOutput: 1000 }), /Modèle non configuré/);
 });
+
+test('createAIProvider route GPT OSS 120B vers Groq', async () => {
+  let request;
+  const provider = createAIProvider({
+    fetchImpl: async (url, options) => {
+      request = { url, options };
+      return {
+        ok: true,
+        status: 200,
+        async json() {
+          return {
+            choices: [{ message: { content: 'Réponse Groq' } }],
+            usage: { prompt_tokens: 10, output_tokens: 5 },
+          };
+        },
+      };
+    },
+    env: { GROQ_API_KEY: 'groq-test-key' },
+  });
+  const result = await provider({ model: 'gpt-oss-120b', messages, maxOutput: 1000 });
+  assert.equal(result.content, 'Réponse Groq');
+  assert.equal(request.url, 'https://api.groq.com/openai/v1/chat/completions');
+  assert.equal(request.options.headers.Authorization, 'Bearer groq-test-key');
+  const body = JSON.parse(request.options.body);
+  assert.equal(body.model, 'openai/gpt-oss-120b');
+});
+
+test('createAIProvider exige GROQ_API_KEY pour GPT OSS 120B', async () => {
+  const provider = createAIProvider({
+    fetchImpl: async () => { throw new Error('fetch non attendu'); },
+    env: { AI_API_KEY: 'test-key' },
+  });
+  await assert.rejects(provider({ model: 'gpt-oss-120b', messages, maxOutput: 1000 }), /GROQ_API_KEY non configurée/);
+});

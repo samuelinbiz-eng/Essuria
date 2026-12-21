@@ -74,15 +74,17 @@ const MODEL_CATALOG = Object.freeze([
   { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5', provider: 'Anthropic', logo: 'assets/logos/claude.svg', rate: 30, plan: 'pro' },
   { id: 'claude-fable-5-2', label: 'Claude Fable 5.2', provider: 'Anthropic', logo: 'assets/logos/claude.svg', rate: 80, plan: 'premium' },
   { id: 'gpt-6-3-astra', label: 'GPT-6.3 Astra', provider: 'OpenAI', logo: 'assets/logos/openai.svg', rate: 80, plan: 'premium' },
+  { id: 'gpt-oss-120b', label: 'GPT OSS 120B', provider: 'Groq', logo: 'assets/logos/groq-cloud.ico', rate: 0, plan: 'gratuit' },
 ].sort((a, b) => PLAN_RANK[a.plan] - PLAN_RANK[b.plan] || a.label.localeCompare(b.label, 'fr')));
 
-const VISIBLE_PROVIDERS = Object.freeze(['Anthropic', 'OpenAI', 'xAI', 'Mistral', 'Meta']);
+const VISIBLE_PROVIDERS = Object.freeze(['Anthropic', 'OpenAI', 'xAI', 'Mistral', 'Meta', 'Groq']);
 const PROVIDER_LABELS = Object.freeze({
   Anthropic: 'Anthropic',
   OpenAI: 'ChatGPT',
   xAI: 'Grok',
   Mistral: 'Mistral',
   Meta: 'Meta',
+  Groq: 'Groq',
 });
 
 function setMenu(open) {

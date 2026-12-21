@@ -28,7 +28,7 @@ function reserveGratuit(userId, inputTokens, now) {
   return reserve({ userId, plan: 'gratuit', model: 'claude-haiku-5-5', inputTokens, now });
 }
 
-test('les quotas et les modèles correspondent au PDF', () => {
+test('les quotas et les modèles sont cohérents', () => {
   assert.equal(PLANS.gratuit.windowCredits, 20000);
   assert.equal(PLANS.standard.windowCredits, 100000);
   assert.equal(PLANS.pro.windowCredits, 350000);
@@ -46,17 +46,21 @@ test('les quotas et les modèles correspondent au PDF', () => {
   assert.equal(PLANS.pro.search, true);
   assert.equal(PLANS.premium.search, true);
   assert.equal(PLANS.gratuit.trialDays, 14);
-  assert.equal(Object.keys(MODEL_RATE).length, 21);
-  assert.equal(PLANS.gratuit.models.length, 4);
-  assert.equal(PLANS.standard.models.length, 9);
-  assert.equal(PLANS.pro.models.length, 19);
-  assert.equal(PLANS.premium.models.length, 21);
+  assert.equal(Object.keys(MODEL_RATE).length, 22);
+  assert.equal(PLANS.gratuit.models.length, 5);
+  assert.equal(PLANS.standard.models.length, 10);
+  assert.equal(PLANS.pro.models.length, 20);
+  assert.equal(PLANS.premium.models.length, 22);
   assert.equal(MODEL_RATE['claude-haiku-5-5'].rate, 1);
   assert.equal(MODEL_RATE['gpt-6-luna'].rate, 1);
   assert.equal(MODEL_RATE['qwen3.8-flash'].rate, 1);
   assert.equal(MODEL_RATE['deepseek-v4-pro'].rate, 9);
   assert.equal(MODEL_RATE['gpt-6-3-astra'].rate, 80);
-  assert.deepEqual([...PLANS.gratuit.models], ['claude-haiku-5-5', 'gpt-6-luna', 'llama-4-scout', 'mistral-small-4']);
+  assert.equal(MODEL_RATE['gpt-oss-120b'].rate, 0);
+  assert.equal(MODEL_RATE['gpt-oss-120b'].provider, 'groq');
+  assert.ok(PLANS.gratuit.models.includes('gpt-oss-120b'));
+  assert.ok(PLANS.pro.models.includes('gpt-oss-120b'));
+  assert.deepEqual([...PLANS.gratuit.models], ['claude-haiku-5-5', 'gpt-6-luna', 'llama-4-scout', 'mistral-small-4', 'gpt-oss-120b']);
 });
 
 test('reserve consomme les crédits et remaining les retourne', () => {
@@ -70,6 +74,20 @@ test('reserve consomme les crédits et remaining les retourne', () => {
     trialEndsAt: new Date(NOW + 14 * DAY_MS).toISOString(),
     trialExpired: false,
   });
+});
+
+test('GPT OSS 120B ne consomme aucun crédit en formule Gratuit', () => {
+  const userId = nextUserId();
+  const reservation = reserve({
+    userId,
+    plan: 'gratuit',
+    model: 'gpt-oss-120b',
+    inputTokens: 1000,
+    now: NOW,
+  });
+  assert.equal(reservation.reserved, 0);
+  assert.equal(reservation.rate, 0);
+  assert.equal(remaining(userId, 'gratuit', NOW).window, 20000);
 });
 
 test('les modèles sont verrouillés selon la formule', () => {

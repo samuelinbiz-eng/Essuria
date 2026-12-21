@@ -11,6 +11,7 @@ Les logos sont utilisés pour identifier les fournisseurs inclus dans le PDF d�
 - `yahoo.png` : [icône officielle Yahoo](https://s.yimg.com/cv/apiv2/icons/yahoo.png), marque Yahoo.
 - `openai.svg` : [OpenAI logo 2025 (symbol)](https://commons.wikimedia.org/wiki/File:OpenAI_logo_2025_(symbol).svg), domaine public avec marque déposée.
 - `grok.svg` : [Grok icon](https://commons.wikimedia.org/wiki/File:Grok-icon.svg), CC0.
+- `groq-cloud.ico` : [favicon officiel Groq](https://groq.com/favicon.ico), marque Groq.
 - `qwen.png` : [icône officielle Qwen Chat](https://assets.alicdn.com/g/qwenweb/qwen-chat-fe/0.3.67/favicon.png), marque Alibaba / Qwen.
 - `xiaomi.svg` : [icône officielle Xiaomi](https://mimo.xiaomi.com/mimo-v2-pro/assets/logos/xiaomi.svg), marque Xiaomi.
 - `deepseek.ico` : [favicon officiel DeepSeek](https://deepseek.com/favicon.ico), marque DeepSeek.

@@ -9,7 +9,7 @@ Essuria centralise l’accès à différentes intelligences artificielles dans u
 - Écrans Accueil et Conversation inspirés de la maquette fournie
 - Interface dédiée PC avec sidebar SaaS de 260 px, nouveau chat, recherche, conversations, formule et profil
 - Bouton de nouvelle conversation en bas de la sidebar
-- Panneau des quotas, de l’essai de 14 jours et des 21 modèles du PDF
+- Panneau des quotas, de l’essai de 14 jours, des 21 modèles du PDF et du modèle Groq OSS 120B de test
 - Conversations locales avec recherche, filtres, renommage, export JSON, archive et suppression
 - Design mobile responsive, fond ivoire et cartes blanches arrondies
 - Menu latéral, sélecteur de modèle et conversation d’exemple
@@ -68,7 +68,11 @@ Pour le fournisseur IA compatible OpenAI, configurez sur Vercel :
 - `AI_API_KEY`
 - `AI_BASE_URL` (optionnel, valeur par défaut OpenAI)
 - `AI_MODEL_MAP` : JSON associant les identifiants Essuria aux modèles du fournisseur ; chaque modèle utilisé doit avoir sa correspondance.
+- `GROQ_API_KEY` : clé Groq côté serveur pour tester `GPT OSS 120B`.
+- `GROQ_BASE_URL` (optionnel, valeur par défaut `https://api.groq.com/openai/v1`).
 - Le prompt système est défini dans `server/systemPrompt.js` et ajouté côté serveur à chaque requête `/api/chat`.
+
+`GPT OSS 120B` est ajouté en formule Gratuit pour le test, avec 0 crédit/token puisque l’API Groq est gratuite. Il utilise le modèle Groq `openai/gpt-oss-120b`. Ne mets jamais la clé API dans le navigateur ou dans le dépôt.
 
 Pour déployer avec la CLI Vercel :
 
