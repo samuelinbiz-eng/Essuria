@@ -3,19 +3,12 @@
   const dialog = document.querySelector('#workspaceDialog');
   if (!utils || !dialog) return;
 
-  const fileList = document.querySelector('#workspaceFileList');
-  const emptyState = document.querySelector('#workspaceEmpty');
-  const editor = document.querySelector('#workspaceEditor');
-  const pathInput = document.querySelector('#workspaceFilePath');
-  const contentInput = document.querySelector('#workspaceFileContent');
-  const saveButton = document.querySelector('#workspaceSaveFile');
-  const downloadButton = document.querySelector('#workspaceDownloadFile');
-  const newFileButton = document.querySelector('#workspaceNewFile');
+  const previewPath = document.querySelector('#workspacePreviewPath');
+  const filePreview = document.querySelector('#workspaceFilePreview');
   const closeButton = document.querySelector('#workspaceClose');
-  const status = document.querySelector('#workspaceStatus');
   const storageKey = 'essuria.workspace';
   const maxContextContent = 50000;
-  let selectedPath = null;
+  let currentPath = null;
   let files = loadFiles();
 
   function loadFiles() {
@@ -38,41 +31,15 @@
     } catch {}
   }
 
-  function setStatus(message = '', isError = false) {
-    status.textContent = message;
-    status.classList.toggle('is-error', isError);
-  }
-
-  function renderList() {
-    fileList.replaceChildren();
-    emptyState.hidden = files.length > 0;
-    files.forEach((file) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = `workspace-file-item${selectedPath === file.path ? ' is-selected' : ''}`;
-      button.textContent = file.path;
-      button.addEventListener('click', () => selectFile(file.path));
-      fileList.append(button);
-    });
-  }
-
-  function selectFile(path) {
+  function renderPreview(path) {
     const file = files.find((item) => item.path === path);
-    if (!file) return;
-    selectedPath = path;
-    editor.hidden = false;
-    pathInput.value = file.path;
-    pathInput.readOnly = true;
-    contentInput.value = file.content;
-    downloadButton.disabled = false;
-    renderList();
-    setStatus();
+    previewPath.textContent = file ? file.path : 'Aucun fichier à visualiser';
+    filePreview.textContent = file ? file.content : 'Ouvre un fichier depuis une carte du chat.';
   }
 
   function openWorkspace(path) {
-    if (path) selectFile(path);
-    else if (!selectedPath && files[0]) selectFile(files[0].path);
-    else renderList();
+    currentPath = path || null;
+    renderPreview(currentPath);
     if (typeof dialog.showModal === 'function' && !dialog.open) dialog.showModal();
     else dialog.setAttribute('open', '');
   }
@@ -80,42 +47,6 @@
   function closeWorkspace() {
     if (typeof dialog.close === 'function') dialog.close();
     else dialog.removeAttribute('open');
-  }
-
-  function startNewFile() {
-    selectedPath = null;
-    editor.hidden = false;
-    pathInput.value = '';
-    pathInput.readOnly = false;
-    contentInput.value = '';
-    downloadButton.disabled = true;
-    renderList();
-    setStatus();
-    pathInput.focus();
-  }
-
-  function saveFile() {
-    const path = utils.normalizeFilePath(pathInput.value);
-    if (!path) {
-      setStatus('Choisis un chemin de fichier relatif valide.', true);
-      return;
-    }
-    if (contentInput.value.length > 100000) {
-      setStatus('Le contenu ne doit pas dépasser 100 000 caractères.', true);
-      return;
-    }
-    const index = files.findIndex((file) => file.path === path);
-    if (!selectedPath && index >= 0) {
-      setStatus('Ce fichier existe déjà. Sélectionne-le pour le modifier.', true);
-      return;
-    }
-    const file = { path, name: path.split('/').pop(), content: contentInput.value, type: utils.inferType(path) };
-    if (index >= 0) files[index] = file;
-    else files.push(file);
-    selectedPath = path;
-    persist();
-    selectFile(path);
-    setStatus('Fichier enregistré localement.');
   }
 
   function downloadWorkspaceFile(path, fallbackContent) {
@@ -134,10 +65,6 @@
     return true;
   }
 
-  function downloadFile() {
-    downloadWorkspaceFile(selectedPath);
-  }
-
   function addAttachments(items) {
     if (!Array.isArray(items)) return;
     let changed = false;
@@ -154,7 +81,7 @@
     });
     if (changed) {
       persist();
-      renderList();
+      if (currentPath) renderPreview(currentPath);
     }
   }
 
@@ -176,13 +103,8 @@
     addAttachments(currentAttachments);
     const result = utils.applyFileOperations(files, operations);
     files = result.files;
-    if (selectedPath && !files.some((file) => file.path === selectedPath)) {
-      selectedPath = null;
-      editor.hidden = true;
-    }
     persist();
-    renderList();
-    if (result.errors.length) setStatus(result.errors.join(' '), true);
+    if (currentPath) renderPreview(currentPath);
     return { errors: result.errors };
   }
 
@@ -227,14 +149,8 @@
     return container;
   }
 
-  document.querySelectorAll('[data-workspace-open]').forEach((button) => {
-    button.addEventListener('click', () => openWorkspace());
-  });
   closeButton.addEventListener('click', closeWorkspace);
-  newFileButton.addEventListener('click', startNewFile);
-  saveButton.addEventListener('click', saveFile);
-  downloadButton.addEventListener('click', downloadFile);
-  renderList();
+  renderPreview(null);
 
   window.EssuriaWorkspace = { addAttachments, applyOperations, createOperationPreview, getRequestAttachments, open: openWorkspace };
 })();

@@ -335,28 +335,13 @@
 
       <dialog class="workspace-dialog" id="workspaceDialog" aria-labelledby="workspaceTitle">
         <div class="workspace-header">
-          <div><p class="workspace-eyebrow">Espace local</p><h2 id="workspaceTitle">Fichiers</h2></div>
+          <div><p class="workspace-eyebrow">Espace local</p><h2 id="workspaceTitle">Aperçu du fichier</h2></div>
           <button class="icon-button" id="workspaceClose" type="button" aria-label="Fermer les fichiers"><svg class="lucide lucide-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
         </div>
-        <div class="workspace-toolbar">
-          <button class="workspace-new-file" id="workspaceNewFile" type="button">+ Nouveau fichier</button>
-          <small>Les modifications restent dans ce navigateur.</small>
+        <div class="workspace-preview">
+          <p class="workspace-preview-path" id="workspacePreviewPath"></p>
+          <pre class="workspace-file-preview" id="workspaceFilePreview" tabindex="0"></pre>
         </div>
-        <div class="workspace-layout">
-          <div class="workspace-file-list" id="workspaceFileList" aria-label="Fichiers locaux"></div>
-          <p class="workspace-empty" id="workspaceEmpty">Crée un fichier ou demande à Essuria d’en générer un dans le chat.</p>
-          <div class="workspace-editor" id="workspaceEditor" hidden>
-            <label for="workspaceFilePath">Nom du fichier</label>
-            <input id="workspaceFilePath" type="text" placeholder="src/mon-fichier.js" autocomplete="off" spellcheck="false">
-            <label for="workspaceFileContent">Contenu</label>
-            <textarea id="workspaceFileContent" rows="14" spellcheck="false"></textarea>
-            <div class="workspace-editor-actions">
-              <button id="workspaceSaveFile" type="button">Enregistrer</button>
-              <button id="workspaceDownloadFile" type="button" disabled>Télécharger</button>
-            </div>
-          </div>
-        </div>
-        <p class="workspace-status" id="workspaceStatus" role="status" aria-live="polite"></p>
       </dialog>
 
       <dialog class="settings-dialog" id="settingsDialog" aria-labelledby="settingsTitle">
